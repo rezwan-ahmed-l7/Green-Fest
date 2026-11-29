@@ -178,7 +178,7 @@ export async function reviewCleanerApplication(input: {
       building_id: buildingId || null,
       floor_ids: floorIds,
       area_ids: areaIds,
-      assignment_type: 'primary_zone',
+      assignment_type: floorIds.length > 0 || areaIds.length > 0 ? 'floor_assignment' : 'primary_zone',
       collection_verification_duty: false,
       active: true,
       start_date: new Date().toISOString().slice(0, 10),
