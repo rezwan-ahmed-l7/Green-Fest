@@ -294,10 +294,10 @@ test('BAUST Campus Operations collections define rules with safe list queries, a
     /match \/attendanceRecords\/\{recordId\}[\s\S]*?recordId == 'att_' \+ incoming\(\)\.window_id \+ '_' \+ request\.auth\.uid[\s\S]*?get\(\/databases\/\$\(database\)\/documents\/attendanceWindows\/\$\(incoming\(\)\.window_id\)\)\.data\.status == 'open'[\s\S]*?incoming\(\)\.get\('correction_reason', ''\)\.size\(\) >= 3/
   );
 
-  // Issue reports scoped privacy & systemSettings anonymous gating
+  // Issue reports remain private to Admin, reporter, and assigned Cleaner; public create requires identity fields.
   assert.match(
     rulesText,
-    /match \/issueReports\/\{reportId\}[\s\S]*?existing\(\)\.get\('reporter_uid', ''\) == request\.auth\.uid \|\| request\.auth\.uid in existing\(\)\.assigned_cleaner_uids[\s\S]*?allow_anonymous_issue_reports == true/
+    /match \/issueReports\/\{reportId\}[\s\S]*?existing\(\)\.get\('reporter_uid', ''\) == request\.auth\.uid \|\| request\.auth\.uid in existing\(\)\.assigned_cleaner_uids[\s\S]*?incoming\(\)\.reporter_contact is string/
   );
 
   // Stage 1 waste collection peer verification requires active verification duty and blocks self-verification
