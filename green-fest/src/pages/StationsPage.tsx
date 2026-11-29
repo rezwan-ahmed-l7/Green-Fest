@@ -18,11 +18,10 @@ export const StationsPage: React.FC<StationsPageProps> = ({
   onNavigateVolunteerApply,
   onEnterPortal,
 }) => {
-  const { user, campusZones, campusBuildings, campusFloors, dustbins, campusSettings } = useAuth();
+  const { user, campusZones, campusBuildings, campusFloors, dustbins } = useAuth();
   const { language, t } = useThemeLanguage();
 
   const activeBins = dustbins.filter((b) => b.active && b.status === 'active').length;
-  const allowAnonymous = Boolean(campusSettings?.allow_anonymous_issue_reports);
 
   return (
     <PublicLayout
@@ -72,7 +71,7 @@ export const StationsPage: React.FC<StationsPageProps> = ({
                 <button
                   type="button"
                   onClick={() =>
-                    allowAnonymous ? onNavigateRoute('report_issue') : onNavigateAuth('register')
+                    onNavigateRoute('report_issue')
                   }
                   className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold rounded-xl bg-emerald-800 text-white hover:bg-emerald-900"
                 >
