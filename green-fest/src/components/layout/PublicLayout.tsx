@@ -9,7 +9,8 @@ export type PublicNavTarget =
   | 'zones'
   | 'guide'
   | 'announcements'
-  | 'report_issue';
+  | 'report_issue'
+  | 'cleaner_apply';
 
 interface PublicLayoutProps {
   activeRoute: PublicNavTarget;
@@ -40,6 +41,7 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({
     { id: 'zones', label: t('campusZonesNav') },
     { id: 'guide', label: t('guide') },
     { id: 'announcements', label: t('announcements') },
+    { id: 'cleaner_apply', label: language === 'bn' ? 'ক্লিনার আবেদন' : 'Apply as Cleaner' },
     ...(allowAnonymousReports ? [{ id: 'report_issue' as const, label: t('reportIssueNav') }] : []),
   ];
 
