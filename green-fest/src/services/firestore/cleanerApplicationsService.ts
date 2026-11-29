@@ -5,6 +5,7 @@ import {
 import { generateSafeDocId, sanitizeMultilineText, sanitizeText } from '../../schemas/validation';
 import { CleanerApplication, CleanerApplicationStatus, UserRoleDoc } from '../../types/models';
 import { auth, db } from '../firebase/client';
+import { isBootstrappedSuperAdminEmail } from '../auth/authService';
 import { assertCurrentUserIsAdmin, recordAuditLog } from './baseService';
 
 export function subscribeCleanerApplications(onData: (items: CleanerApplication[]) => void): Unsubscribe {
@@ -35,6 +36,7 @@ export async function submitCleanerApplication(input: {
   const user = auth.currentUser;
   if (!user) throw new Error('Sign in with Google before submitting a Cleaner application.');
   if (!user.emailVerified) throw new Error('A verified account is required to apply.');
+  if (isBootstrappedSuperAdminEmail(user.email)) throw new Error('Protected platform owner accounts cannot apply for Cleaner access.');
   const fullName = sanitizeText(input.full_name, 100);
   const institutionalId = sanitizeText(input.institutional_id, 40);
   const phone = sanitizeText(input.phone, 32);
@@ -183,7 +185,7 @@ export async function reviewCleanerApplication(input: {
     const currentRole = latestRoleSnap.exists() ? (latestRoleSnap.data() as UserRoleDoc) : null;
     const now = serverTimestamp();
     if (input.decision === 'approved') {
-      if (currentRole?.roles?.some(role => role === 'admin' || role === 'super_admin')) {
+      if (isBootstrappedSuperAdminEmail(latestApp.applicant_email) || currentRole?.roles?.some(role => role === 'admin' || role === 'super_admin')) {
         throw new Error('Privileged accounts cannot be converted through Cleaner onboarding.');
       }
       if (currentRole?.roles?.some(role => role === 'volunteer' || role === 'waste_manager') || existingCleanerProfileSnap.exists()) {
