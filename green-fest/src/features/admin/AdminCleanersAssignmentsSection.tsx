@@ -1138,7 +1138,7 @@ export const AdminCleanersAssignmentsSection: React.FC<AdminCleanersAssignmentsS
                 </h3>
                 <p className="text-xs text-slate-500">
                   {tr(
-                    'Inspects volunteers, users, and publicLeaderboard to safely replace demo placeholder names with verified user names.',
+                    'Inspects volunteers, users, and publicLeaderboard to safely replace placeholder names with verified user names.',
                     'স্বেচ্ছাসেবক/ক্লিনার ডকুমেন্টের প্লেসহোল্ডার নামগুলো প্রকৃত প্রোফাইল নামের সাথে নিরাপদে মিলিয়ে আপডেট করে।'
                   )}
                 </p>
