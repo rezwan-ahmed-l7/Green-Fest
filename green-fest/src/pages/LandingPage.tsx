@@ -88,6 +88,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       icon: MapPin,
     },
     {
+      route: 'cleaner_apply',
+      title: language === 'bn' ? 'ক্লিনার হিসেবে আবেদন' : 'Apply as a Cleaner',
+      description: language === 'bn' ? 'ক্যাম্পাস পরিচ্ছন্নতা দলে যোগ দিতে আবেদন করুন। অনুমোদনের আগে কোনো দায়িত্ব দেওয়া হবে না।' : 'Apply to join the campus cleaning team. No operational access is granted before Admin approval.',
+      cta: language === 'bn' ? 'ক্লিনার আবেদন' : 'Cleaner Application',
+      icon: UserCheck,
+    },
+    {
       route: 'guide',
       title: language === 'bn' ? 'বর্জ্য পৃথকীকরণ ও ৩-রাউন্ড সময়সূচী' : 'Waste Guide & 3-Round Schedule',
       description:
