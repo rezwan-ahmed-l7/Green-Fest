@@ -142,7 +142,7 @@ export async function submitIssueReport(input: {
     const reporterName = sanitizeText(input.reporter_name || '', 100);
     const reporterId = sanitizeText(input.reporter_id || '', 40);
     const reporterContact = sanitizeText(input.reporter_contact || '', 120);
-    if (!['student', 'teacher', 'staff'].includes(input.reporter_type || '')) {
+    if (input.reporter_type !== 'student' && input.reporter_type !== 'teacher' && input.reporter_type !== 'staff') {
       throw new Error('Select Student, Teacher or Staff as the reporter category.');
     }
     if (reporterName.length < 2 || reporterId.length < 2 || reporterContact.length < 6) {
