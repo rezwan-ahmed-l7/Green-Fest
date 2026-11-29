@@ -74,6 +74,9 @@ export const AdminCleanersAssignmentsSection: React.FC<AdminCleanersAssignmentsS
   const [filterStatus, setFilterStatus] = useState<'all' | VolunteerStatus>('all');
   const [cleanerSearch, setCleanerSearch] = useState('');
   const [finalZoneByApplication, setFinalZoneByApplication] = useState<Record<string, string>>({});
+  const [finalBuildingByApplication, setFinalBuildingByApplication] = useState<Record<string, string>>({});
+  const [finalFloorByApplication, setFinalFloorByApplication] = useState<Record<string, string>>({});
+  const [finalAreaIdsByApplication, setFinalAreaIdsByApplication] = useState<Record<string, string[]>>({});
   const [rejectionReasonByApplication, setRejectionReasonByApplication] = useState<Record<string, string>>({});
 
   // Review modal (onboarding approval / suspension)
@@ -211,6 +214,9 @@ export const AdminCleanersAssignmentsSection: React.FC<AdminCleanersAssignmentsS
         applicationId: application.id,
         decision,
         assignedZoneId: finalZoneByApplication[application.id] || application.preferred_zone_id,
+        assignedBuildingId: finalBuildingByApplication[application.id] || undefined,
+        assignedFloorIds: finalFloorByApplication[application.id] ? [finalFloorByApplication[application.id]] : [],
+        assignedAreaIds: finalAreaIdsByApplication[application.id] || [],
         rejectionReason: rejectionReasonByApplication[application.id] || '',
       });
       onSuccess(decision === 'approved'
@@ -400,8 +406,17 @@ export const AdminCleanersAssignmentsSection: React.FC<AdminCleanersAssignmentsS
                   {application.additional_details && <p className="sm:col-span-2"><b>{tr('Additional details:', 'অতিরিক্ত তথ্য:')}</b> {application.additional_details}</p>}
                 </div>
                 <div className="grid sm:grid-cols-2 gap-2">
-                  <label className="text-xs space-y-1">{tr('Final Admin-assigned zone', 'অ্যাডমিনের চূড়ান্ত জোন')} *<select value={finalZoneByApplication[application.id] || application.preferred_zone_id} onChange={e=>setFinalZoneByApplication(old=>({...old,[application.id]:e.target.value}))} className="w-full px-3 py-2 rounded-xl neo-inset text-xs">{zones.filter(z=>z.active).map(z=><option key={z.id} value={z.id}>{z.zone_code} — {cleanDisplayText(z.name)}</option>)}</select></label>
+                  <label className="text-xs space-y-1">{tr('Final Admin-assigned zone', 'অ্যাডমিনের চূড়ান্ত জোন')} *<select value={finalZoneByApplication[application.id] || application.preferred_zone_id} onChange={e=>{const next=e.target.value;setFinalZoneByApplication(old=>({...old,[application.id]:next}));setFinalBuildingByApplication(old=>({...old,[application.id]:''}));setFinalFloorByApplication(old=>({...old,[application.id]:''}));setFinalAreaIdsByApplication(old=>({...old,[application.id]:[]}));}} className="w-full px-3 py-2 rounded-xl neo-inset text-xs">{zones.filter(z=>z.active).map(z=><option key={z.id} value={z.id}>{z.zone_code} — {cleanDisplayText(z.name)}</option>)}</select></label>
+                  <label className="text-xs space-y-1">{tr('Final building (optional)', 'চূড়ান্ত ভবন (ঐচ্ছিক)')}<select value={finalBuildingByApplication[application.id] || ''} onChange={e=>{setFinalBuildingByApplication(old=>({...old,[application.id]:e.target.value}));setFinalFloorByApplication(old=>({...old,[application.id]:''}));setFinalAreaIdsByApplication(old=>({...old,[application.id]:[]}));}} className="w-full px-3 py-2 rounded-xl neo-inset text-xs"><option value="">{tr('Zone-wide / open area', 'পুরো জোন / খোলা এলাকা')}</option>{buildings.filter(b=>b.active && b.zone_id===(finalZoneByApplication[application.id] || application.preferred_zone_id)).map(b=><option key={b.id} value={b.id}>{b.building_code} — {cleanDisplayText(b.name)}</option>)}</select></label>
+                  <label className="text-xs space-y-1">{tr('Final floor (optional)', 'চূড়ান্ত তলা (ঐচ্ছিক)')}<select value={finalFloorByApplication[application.id] || ''} onChange={e=>setFinalFloorByApplication(old=>({...old,[application.id]:e.target.value}))} className="w-full px-3 py-2 rounded-xl neo-inset text-xs"><option value="">{tr('All floors / not applicable', 'সব তলা / প্রযোজ্য নয়')}</option>{floors.filter(f=>f.active && f.zone_id===(finalZoneByApplication[application.id] || application.preferred_zone_id) && (!(finalBuildingByApplication[application.id]) || f.building_id===finalBuildingByApplication[application.id])).map(f=><option key={f.id} value={f.id}>{f.floor_code} — {cleanDisplayText(f.name)}</option>)}</select></label>
                   <label className="text-xs space-y-1">{tr('Rejection reason (required to reject)', 'বাতিলের কারণ (Reject করতে আবশ্যক)')}<input value={rejectionReasonByApplication[application.id] || ''} onChange={e=>setRejectionReasonByApplication(old=>({...old,[application.id]:e.target.value}))} maxLength={300} className="w-full px-3 py-2 rounded-xl neo-inset text-xs" /></label>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-xs font-semibold">{tr('Final areas (optional)', 'চূড়ান্ত এলাকা (ঐচ্ছিক)')}</p>
+                  <div className="grid sm:grid-cols-2 gap-2 max-h-28 overflow-y-auto rounded-xl neo-inset p-3">
+                    {areas.filter(a=>a.active && a.zone_id===(finalZoneByApplication[application.id] || application.preferred_zone_id) && (!(finalBuildingByApplication[application.id]) || !a.building_id || a.building_id===finalBuildingByApplication[application.id])).map(a=><label key={a.id} className="flex gap-2 items-center text-xs"><input type="checkbox" checked={(finalAreaIdsByApplication[application.id] || []).includes(a.id)} onChange={e=>setFinalAreaIdsByApplication(old=>({...old,[application.id]:e.target.checked?[...(old[application.id]||[]),a.id]:(old[application.id]||[]).filter(id=>id!==a.id)}))} />{a.area_code} — {cleanDisplayText(a.name)}</label>)}
+                    {areas.filter(a=>a.active && a.zone_id===(finalZoneByApplication[application.id] || application.preferred_zone_id)).length===0 && <p className="text-xs text-slate-500">{tr('No configured areas for this zone.', 'এই জোনে কোনো এলাকা কনফিগার করা নেই।')}</p>}
+                  </div>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <button type="button" disabled={busy || zones.length===0} onClick={()=>void handleCleanerApplicationDecision(application,'approved')} className="px-4 py-2 rounded-xl bg-emerald-800 text-white text-xs font-semibold disabled:opacity-50">{tr('Approve & assign', 'অনুমোদন ও দায়িত্ব দিন')}</button>
