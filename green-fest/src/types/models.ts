@@ -683,6 +683,35 @@ export type AssignmentType =
   | 'temporary_duty'
   | 'collection_verification_duty';
 
+export type CleanerApplicantType = 'student' | 'staff';
+export type CleanerApplicationStatus = 'pending' | 'approved' | 'rejected';
+
+export interface CleanerApplication {
+  id: string;
+  applicant_uid: string;
+  applicant_email: string;
+  full_name: string;
+  applicant_type: CleanerApplicantType;
+  institutional_id: string;
+  phone: string;
+  availability: string;
+  preferred_zone_id: string;
+  preferred_building_id?: string | null;
+  preferred_area_ids: string[];
+  preferred_work_types: string[];
+  experience: string;
+  additional_details: string;
+  status: CleanerApplicationStatus;
+  reviewed_by?: string;
+  reviewed_at?: Timestamp;
+  rejection_reason?: string;
+  assigned_zone_id?: string;
+  assignment_id?: string;
+  created_at: Timestamp;
+  updated_at: Timestamp;
+  is_demo_seed: boolean;
+}
+
 export interface CleanerAssignment {
   id: string;
   slot_label?: string;
