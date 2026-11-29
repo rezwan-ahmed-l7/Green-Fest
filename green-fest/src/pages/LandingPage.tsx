@@ -17,7 +17,6 @@ import { getCampusWasteCategoryLabel, getRoleLabel } from '../constants/i18n';
 import { HERO_IMAGE } from '../constants/points';
 import { useAuth } from '../context/AuthContext';
 import { useThemeLanguage } from '../context/ThemeLanguageContext';
-import { BAUST_INITIAL_WASTE_CATEGORIES } from '../utils/campusOps';
 import { PublicLayout, PublicNavTarget } from '../components/layout/PublicLayout';
 
 interface LandingPageProps {
@@ -65,7 +64,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         .filter((c) => c.active)
         .sort((a, b) => a.sort_order - b.sort_order);
     }
-    return BAUST_INITIAL_WASTE_CATEGORIES;
+    return [];
   }, [campusWasteCategories]);
 
   const allowAnonymous = true;
