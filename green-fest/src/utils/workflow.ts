@@ -361,8 +361,7 @@ export function primaryRoleToRolesArray(
     case 'admin':
       return ['admin'];
     case 'cleaner':
-      if (existingRoles.includes('cleaner')) return existingRoles;
-    return [...(existingRoles.includes('participant') ? ['participant' as const] : []), 'volunteer'];
+      return ['cleaner'];
     case 'participant':
       return ['participant'];
     case 'unassigned':
@@ -385,7 +384,7 @@ export function resolveVolunteerApprovalRoles(
       );
     }
     if (existingRoles.includes('cleaner')) return existingRoles;
-    const nextRoles = existingRoles.filter((role) => role === 'participant');
+    const nextRoles: UserRoleName[] = existingRoles.filter((role) => role === 'participant');
     if (!nextRoles.includes('volunteer')) nextRoles.push('volunteer');
     return nextRoles;
   }
