@@ -100,10 +100,17 @@ export async function reviewCleanerApplication(input: {
   const app = appSnap.data() as CleanerApplication;
   if (app.status !== 'pending') throw new Error('This application has already been reviewed.');
   const roleRef = doc(db, 'userRoles', app.applicant_uid);
-  const roleSnap = await getDoc(roleRef);
+  const volunteerProfileRef = doc(db, 'volunteers', app.applicant_uid);
+  const [roleSnap, existingVolunteerProfile] = await Promise.all([
+    getDoc(roleRef),
+    getDoc(volunteerProfileRef),
+  ]);
   const currentRole = roleSnap.exists() ? (roleSnap.data() as UserRoleDoc) : null;
   if (currentRole?.roles?.some(role => role === 'admin' || role === 'super_admin')) {
     throw new Error('Privileged accounts cannot be converted through Cleaner onboarding.');
+  }
+  if (currentRole?.roles?.some(role => role === 'volunteer' || role === 'waste_manager') || existingVolunteerProfile.exists()) {
+    throw new Error('An existing Volunteer profile or role was found. Preserve it and complete a separate Admin-reviewed role migration before Cleaner approval.');
   }
   const batch = writeBatch(db);
   const now = serverTimestamp();
@@ -143,7 +150,7 @@ export async function reviewCleanerApplication(input: {
       assigned_by: actor.uid,
       updated_at: now,
     });
-    batch.set(doc(db, 'volunteers', app.applicant_uid), {
+    batch.set(volunteerProfileRef, {
       uid: app.applicant_uid,
       display_name: app.full_name,
       email: app.applicant_email,
