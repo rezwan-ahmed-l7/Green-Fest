@@ -193,10 +193,15 @@ export const AdminCleanersAssignmentsSection: React.FC<AdminCleanersAssignmentsS
         currentRoles: rDoc?.roles || [],
         rejection_reason: revReason.trim() || undefined,
       });
+      const isCleanerRecord = Boolean(rDoc?.roles.includes('cleaner'));
       onSuccess(
         tr(
-          `Updated cleaner application for ${cleanDisplayText(revDisplayName || reviewVol.display_name)}.`,
-          `${cleanDisplayText(revDisplayName || reviewVol.display_name)}-এর ক্লিনার অবস্থা হালনাগাদ হয়েছে।`
+          isCleanerRecord
+            ? `Updated Cleaner roster record for ${cleanDisplayText(revDisplayName || reviewVol.display_name)}.`
+            : `Updated Volunteer record for ${cleanDisplayText(revDisplayName || reviewVol.display_name)}.`,
+          isCleanerRecord
+            ? `${cleanDisplayText(revDisplayName || reviewVol.display_name)}-এর ক্লিনার রোস্টার হালনাগাদ হয়েছে।`
+            : `${cleanDisplayText(revDisplayName || reviewVol.display_name)}-এর স্বেচ্ছাসেবক রেকর্ড হালনাগাদ হয়েছে।`
         )
       );
       setReviewVol(null);
@@ -915,7 +920,7 @@ export const AdminCleanersAssignmentsSection: React.FC<AdminCleanersAssignmentsS
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4" role="dialog" aria-modal="true">
           <form onSubmit={handleSaveCleanerReview} className="w-full max-w-md max-h-[90vh] overflow-y-auto neo-surface rounded-2xl p-6 space-y-4">
             <h3 className="text-base font-bold">
-              {tr('Cleaner Application / Roster Management', 'ক্লিনার আবেদন ও রোস্টার ব্যবস্থাপনা')}
+              {roleMap.get(reviewVol.uid)?.roles.includes('cleaner') ? tr('Cleaner Roster Management', 'ক্লিনার রোস্টার ব্যবস্থাপনা') : tr('Volunteer Record Review', 'স্বেচ্ছাসেবক রেকর্ড পর্যালোচনা')}
             </h3>
             <p className="text-xs text-slate-500">{reviewVol.email}</p>
             <div>
