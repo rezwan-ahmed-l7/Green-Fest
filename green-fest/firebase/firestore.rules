@@ -900,6 +900,9 @@ service cloud.firestore {
              data.availability is string && data.availability.size() >= 2 && data.availability.size() <= 160 &&
              isValidId(data.preferred_zone_id) &&
              isOptNullableString(data, 'preferred_building_id', 128) &&
+             (!('preferred_building_id' in data) || data.preferred_building_id == null ||
+              (exists(/databases/$(database)/documents/buildings/$(data.preferred_building_id)) &&
+               get(/databases/$(database)/documents/buildings/$(data.preferred_building_id)).data.zone_id == data.preferred_zone_id)) &&
              data.preferred_area_ids is list && data.preferred_area_ids.size() <= 20 &&
              data.preferred_work_types is list && data.preferred_work_types.size() >= 1 && data.preferred_work_types.size() <= 10 &&
              data.experience is string && data.experience.size() <= 500 &&
@@ -1179,10 +1182,11 @@ service cloud.firestore {
                             exists(/databases/$(database)/documents/zones/$(incoming().assigned_zone_id)) &&
                             'assignment_id' in incoming())) &&
                           incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reviewed_by', 'reviewed_at', 'rejection_reason', 'assigned_zone_id', 'assignment_id', 'updated_at'])) ||
-                         (isOwner(applicationId) &&
+                         (isActiveVerifiedUser() && isOwner(applicationId) &&
                           existing().status == 'rejected' &&
                           incoming().status == 'pending' &&
                           incoming().is_demo_seed == false &&
+                          exists(/databases/$(database)/documents/zones/$(incoming().preferred_zone_id)) &&
                           !('reviewed_by' in incoming()) &&
                           !('reviewed_at' in incoming()) &&
                           !('assigned_zone_id' in incoming()) &&
