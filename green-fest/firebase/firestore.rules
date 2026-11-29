@@ -1194,8 +1194,8 @@ service cloud.firestore {
                        !('assignment_id' in incoming()) &&
                        (!exists(/databases/$(database)/documents/userRoles/$(request.auth.uid)) ||
                         get(/databases/$(database)/documents/userRoles/$(request.auth.uid)).data.roles.hasOnly(['participant'])) &&
-                       (!exists(/databases/$(database)/documents/users/$(request.auth.uid)) ||
-                        !(get(/databases/$(database)/documents/users/$(request.auth.uid)).data.email in ['rezwanahmedtorabee.s7@gmail.com', 'www.golamfarooktorabee369@gmail.com'])) &&
+                       request.auth.token.email != 'rezwanahmedtorabee.s7@gmail.com' &&
+                       request.auth.token.email != 'www.golamfarooktorabee369@gmail.com' &&
                        exists(/databases/$(database)/documents/zones/$(incoming().preferred_zone_id));
       allow update: if isValidId(applicationId) &&
                        isValidCleanerApplication(incoming()) &&
