@@ -39,7 +39,8 @@ The branch contains the current application implementation. Do not merge it or d
 - Submission creates only a `pending` application. No Cleaner role, schedule, attendance access, or final assignment is granted at submission.
 - Applicant can read only their own application. Admin/Super Admin can list and review all applications.
 - Admin approval atomically creates/updates the Cleaner role, operational Cleaner profile, initial Cleaner assignment, and application review state.
-- Admin selects the final assigned Zone. Applicant preferences are not assignments.
+- Admin selects the final Zone, optional Building, Floor and Area scope. Applicant preferences are display-only requests and are never copied as final assignment without Admin selection.
+- If an applicant already has a Volunteer role or an existing Volunteer profile, approval deliberately stops rather than overwriting or converting that legacy record. Audit and resolve the role migration separately; preserve its history.
 - Rejected applicants may edit and reapply. Approved or pending applicants cannot submit duplicate applications.
 - Volunteer registration remains separate at `/volunteer-apply`. Do not merge the two forms or roles.
 
