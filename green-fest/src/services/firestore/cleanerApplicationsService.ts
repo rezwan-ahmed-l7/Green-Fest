@@ -150,10 +150,17 @@ export async function reviewCleanerApplication(input: {
       }
     }
     const assignmentId = generateSafeDocId('ca');
+    // Preserve an existing Participant role, but never inherit Volunteer or
+    // privileged roles through this onboarding path. New Cleaner applicants
+    // receive only the Cleaner role.
+    const approvedRoles = Array.from(new Set<UserRoleDoc['roles'][number]>([
+      ...(currentRole?.roles || []),
+      'cleaner',
+    ]));
     batch.set(roleRef, {
       uid: app.applicant_uid,
-      roles: ['cleaner'],
-      assigned_station_ids: [],
+      roles: approvedRoles,
+      assigned_station_ids: currentRole?.assigned_station_ids || [],
       assigned_zones: [zoneId],
       assigned_by: actor.uid,
       updated_at: now,
