@@ -888,6 +888,32 @@ service cloud.firestore {
              data.updated_at is timestamp;
     }
 
+    function isValidCleanerApplication(data) {
+      return data.keys().hasAll(['applicant_uid', 'applicant_email', 'full_name', 'applicant_type', 'institutional_id', 'phone', 'availability', 'preferred_zone_id', 'preferred_area_ids', 'preferred_work_types', 'experience', 'additional_details', 'status', 'created_at', 'updated_at', 'is_demo_seed']) &&
+             data.keys().hasOnly(['applicant_uid', 'applicant_email', 'full_name', 'applicant_type', 'institutional_id', 'phone', 'availability', 'preferred_zone_id', 'preferred_building_id', 'preferred_area_ids', 'preferred_work_types', 'experience', 'additional_details', 'status', 'reviewed_by', 'reviewed_at', 'rejection_reason', 'assigned_zone_id', 'assignment_id', 'created_at', 'updated_at', 'is_demo_seed']) &&
+             isValidId(data.applicant_uid) &&
+             data.applicant_email is string && data.applicant_email.size() >= 3 && data.applicant_email.size() <= 160 &&
+             data.full_name is string && data.full_name.size() >= 2 && data.full_name.size() <= 100 &&
+             data.applicant_type in ['student', 'staff'] &&
+             data.institutional_id is string && data.institutional_id.size() >= 2 && data.institutional_id.size() <= 40 &&
+             data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 32 &&
+             data.availability is string && data.availability.size() >= 2 && data.availability.size() <= 160 &&
+             isValidId(data.preferred_zone_id) &&
+             isOptNullableString(data, 'preferred_building_id', 128) &&
+             data.preferred_area_ids is list && data.preferred_area_ids.size() <= 20 &&
+             data.preferred_work_types is list && data.preferred_work_types.size() >= 1 && data.preferred_work_types.size() <= 10 &&
+             data.experience is string && data.experience.size() <= 500 &&
+             data.additional_details is string && data.additional_details.size() <= 500 &&
+             data.status in ['pending', 'approved', 'rejected'] &&
+             isOptString(data, 'reviewed_by', 128) &&
+             isOptTimestamp(data, 'reviewed_at') &&
+             isOptString(data, 'rejection_reason', 300) &&
+             isOptString(data, 'assigned_zone_id', 128) &&
+             isOptString(data, 'assignment_id', 128) &&
+             data.created_at is timestamp && data.updated_at is timestamp &&
+             data.is_demo_seed is bool;
+    }
+
     function isValidIssueReport(data) {
       return data.keys().hasAll(['zone_id', 'issue_type', 'description', 'is_anonymous', 'priority', 'status', 'assigned_cleaner_uids', 'unassigned_for_admin', 'is_deleted', 'created_at', 'updated_at']) &&
              data.keys().hasOnly(['zone_id', 'building_id', 'floor_id', 'area_id', 'bin_id', 'bin_code', 'issue_type', 'description', 'reporter_uid', 'reporter_name', 'reporter_id', 'reporter_type', 'reporter_contact', 'is_anonymous', 'priority', 'status', 'assigned_cleaner_uids', 'unassigned_for_admin', 'due_date', 'resolution_notes', 'admin_notes', 'resolved_by', 'resolved_at', 'verified_by', 'verified_at', 'action_history', 'is_deleted', 'created_at', 'updated_at']) &&
@@ -1118,6 +1144,52 @@ service cloud.firestore {
                            !incoming().roles.hasAny(['admin', 'super_admin']))
                        );
       allow delete: if isActiveVerifiedUser() && isSuperAdmin() && isValidId(uid) && uid != request.auth.uid;
+    }
+
+    // Cleaner Applications: applicants may create/read their own pending application; only Admin may review.
+    match /cleanerApplications/{applicationId} {
+      allow get: if isValidId(applicationId) && (isOwner(applicationId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isActiveVerifiedUser() && isValidId(applicationId) &&
+                       applicationId == request.auth.uid &&
+                       isValidCleanerApplication(incoming()) &&
+                       incoming().applicant_uid == request.auth.uid &&
+                       incoming().status == 'pending' &&
+                       incoming().is_demo_seed == false &&
+                       incoming().created_at == request.time &&
+                       incoming().updated_at == request.time &&
+                       !('reviewed_by' in incoming()) &&
+                       !('reviewed_at' in incoming()) &&
+                       !('assigned_zone_id' in incoming()) &&
+                       !('assignment_id' in incoming()) &&
+                       exists(/databases/$(database)/documents/zones/$(incoming().preferred_zone_id));
+      allow update: if isValidId(applicationId) &&
+                       isValidCleanerApplication(incoming()) &&
+                       incoming().applicant_uid == existing().applicant_uid &&
+                       incoming().created_at == existing().created_at &&
+                       incoming().updated_at == request.time &&
+                       (
+                         (isActiveVerifiedUser() && isAdmin() &&
+                          existing().status == 'pending' &&
+                          incoming().status in ['approved', 'rejected'] &&
+                          incoming().reviewed_by == request.auth.uid &&
+                          incoming().reviewed_at == request.time &&
+                          (incoming().status != 'approved' ||
+                           ('assigned_zone_id' in incoming() &&
+                            exists(/databases/$(database)/documents/zones/$(incoming().assigned_zone_id)) &&
+                            'assignment_id' in incoming())) &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reviewed_by', 'reviewed_at', 'rejection_reason', 'assigned_zone_id', 'assignment_id', 'updated_at'])) ||
+                         (isOwner(applicationId) &&
+                          existing().status == 'rejected' &&
+                          incoming().status == 'pending' &&
+                          incoming().is_demo_seed == false &&
+                          !('reviewed_by' in incoming()) &&
+                          !('reviewed_at' in incoming()) &&
+                          !('assigned_zone_id' in incoming()) &&
+                          !('assignment_id' in incoming()) &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['applicant_email', 'full_name', 'applicant_type', 'institutional_id', 'phone', 'availability', 'preferred_zone_id', 'preferred_building_id', 'preferred_area_ids', 'preferred_work_types', 'experience', 'additional_details', 'status', 'rejection_reason', 'updated_at']))
+                       );
+      allow delete: if false;
     }
 
     // Legacy Preserved Collections
