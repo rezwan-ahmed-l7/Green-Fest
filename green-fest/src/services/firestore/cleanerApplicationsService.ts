@@ -1,6 +1,6 @@
 import {
-  collection, deleteField, doc, getDoc, getDocs, onSnapshot, orderBy, query, serverTimestamp, where,
-  setDoc, updateDoc, writeBatch, Unsubscribe,
+  collection, deleteField, doc, getDoc, getDocs, onSnapshot, orderBy, query, runTransaction, serverTimestamp, where,
+  setDoc, updateDoc, Unsubscribe,
 } from 'firebase/firestore';
 import { generateSafeDocId, sanitizeMultilineText, sanitizeText } from '../../schemas/validation';
 import { CleanerApplication, CleanerApplicationStatus, UserRoleDoc } from '../../types/models';
@@ -94,128 +94,166 @@ export async function reviewCleanerApplication(input: {
   const actor = auth.currentUser;
   if (!actor || !actor.emailVerified) throw new Error('Verified Admin authentication is required.');
   await assertCurrentUserIsAdmin();
+
   const appRef = doc(db, 'cleanerApplications', input.applicationId);
-  const appSnap = await getDoc(appRef);
-  if (!appSnap.exists()) throw new Error('Cleaner application was not found.');
-  const app = appSnap.data() as CleanerApplication;
-  if (app.status !== 'pending') throw new Error('This application has already been reviewed.');
-  const roleRef = doc(db, 'userRoles', app.applicant_uid);
-  const volunteerProfileRef = doc(db, 'volunteers', app.applicant_uid);
-  const [roleSnap, existingVolunteerProfile] = await Promise.all([
-    getDoc(roleRef),
-    getDoc(volunteerProfileRef),
-  ]);
-  const currentRole = roleSnap.exists() ? (roleSnap.data() as UserRoleDoc) : null;
-  if (currentRole?.roles?.some(role => role === 'admin' || role === 'super_admin')) {
-    throw new Error('Privileged accounts cannot be converted through Cleaner onboarding.');
-  }
-  if (currentRole?.roles?.some(role => role === 'volunteer' || role === 'waste_manager') || existingVolunteerProfile.exists()) {
-    throw new Error('An existing Volunteer profile or role was found. Preserve it and complete a separate Admin-reviewed role migration before Cleaner approval.');
-  }
-  const batch = writeBatch(db);
-  const now = serverTimestamp();
+  const initialAppSnap = await getDoc(appRef);
+  if (!initialAppSnap.exists()) throw new Error('Cleaner application was not found.');
+  const initialApp = initialAppSnap.data() as CleanerApplication;
+  if (initialApp.status !== 'pending') throw new Error('This application has already been reviewed.');
+
+  const roleRef = doc(db, 'userRoles', initialApp.applicant_uid);
+  const cleanerProfileRef = doc(db, 'volunteers', initialApp.applicant_uid);
+  let zoneId = '';
+  let buildingId = '';
+  let floorIds: string[] = [];
+  let areaIds: string[] = [];
+  const assignmentId = generateSafeDocId('ca');
+  const startDate = new Date().toISOString().slice(0, 10);
+  const rejectionReason = sanitizeMultilineText(input.rejectionReason || '', 300);
+
   if (input.decision === 'approved') {
-    const zoneId = sanitizeText(input.assignedZoneId || '', 128);
+    zoneId = sanitizeText(input.assignedZoneId || '', 128);
     if (!zoneId) throw new Error('Select the final campus zone before approving.');
-    const buildingId = sanitizeText(input.assignedBuildingId || '', 128);
-    let floorIds = (input.assignedFloorIds || []).slice(0, 20);
-    let areaIds = (input.assignedAreaIds || []).slice(0, 30);
+    const zoneSnap = await getDoc(doc(db, 'zones', zoneId));
+    if (!zoneSnap.exists() || zoneSnap.data().active === false) {
+      throw new Error('The selected final Zone does not exist or is inactive.');
+    }
+
+    buildingId = sanitizeText(input.assignedBuildingId || '', 128);
+    floorIds = Array.from(new Set((input.assignedFloorIds || []).slice(0, 20)));
+    areaIds = Array.from(new Set((input.assignedAreaIds || []).slice(0, 30)));
+
     if (buildingId) {
       const buildingSnap = await getDoc(doc(db, 'buildings', buildingId));
-      if (!buildingSnap.exists() || buildingSnap.data().zone_id !== zoneId) {
-        throw new Error('The selected building does not belong to the final assigned Zone.');
+      if (!buildingSnap.exists() || buildingSnap.data().zone_id !== zoneId || buildingSnap.data().active === false) {
+        throw new Error('The selected building does not belong to the final active Zone.');
       }
       if (floorIds.length === 0) {
         const floorSnap = await getDocs(query(collection(db, 'floors'), where('building_id', '==', buildingId)));
-        floorIds = floorSnap.docs.filter(d => d.data().zone_id === zoneId).map(d => d.id).slice(0, 20);
+        floorIds = floorSnap.docs.filter(d => d.data().zone_id === zoneId && d.data().active !== false).map(d => d.id).slice(0, 20);
       }
       if (areaIds.length === 0) {
         const areaSnap = await getDocs(query(collection(db, 'areas'), where('building_id', '==', buildingId)));
-        areaIds = areaSnap.docs.filter(d => d.data().zone_id === zoneId).map(d => d.id).slice(0, 30);
+        areaIds = areaSnap.docs.filter(d => d.data().zone_id === zoneId && d.data().active !== false).map(d => d.id).slice(0, 30);
       }
     }
+
     for (const floorId of floorIds) {
       const floorSnap = await getDoc(doc(db, 'floors', floorId));
-      if (!floorSnap.exists() || floorSnap.data().zone_id !== zoneId ||
+      if (!floorSnap.exists() || floorSnap.data().zone_id !== zoneId || floorSnap.data().active === false ||
           (buildingId && floorSnap.data().building_id !== buildingId)) {
-        throw new Error('A selected floor does not belong to the final assigned location.');
+        throw new Error('A selected floor does not belong to the final active assignment location.');
       }
     }
     for (const areaId of areaIds) {
       const areaSnap = await getDoc(doc(db, 'areas', areaId));
-      if (!areaSnap.exists() || areaSnap.data().zone_id !== zoneId ||
+      if (!areaSnap.exists() || areaSnap.data().zone_id !== zoneId || areaSnap.data().active === false ||
           (buildingId && areaSnap.data().building_id && areaSnap.data().building_id !== buildingId) ||
           (floorIds.length > 0 && areaSnap.data().floor_id && !floorIds.includes(areaSnap.data().floor_id))) {
-        throw new Error('A selected area does not belong to the final assigned location.');
+        throw new Error('A selected area does not belong to the final active assignment location.');
       }
     }
-    const assignmentId = generateSafeDocId('ca');
-    // Preserve an existing Participant role, but never inherit Volunteer or
-    // privileged roles through this onboarding path. New Cleaner applicants
-    // receive only the Cleaner role.
-    const approvedRoles = Array.from(new Set<UserRoleDoc['roles'][number]>([
-      ...(currentRole?.roles || []),
-      'cleaner',
-    ]));
-    batch.set(roleRef, {
-      uid: app.applicant_uid,
-      roles: approvedRoles,
-      assigned_station_ids: currentRole?.assigned_station_ids || [],
-      assigned_zones: [zoneId],
-      assigned_by: actor.uid,
-      updated_at: now,
-    });
-    batch.set(volunteerProfileRef, {
-      uid: app.applicant_uid,
-      display_name: app.full_name,
-      email: app.applicant_email,
-      university_id: 'baust',
-      department: app.applicant_type === 'student' ? 'BAUST Student' : 'BAUST Staff',
-      student_id: app.institutional_id,
-      phone: app.phone,
-      motivation: app.additional_details || app.experience || 'Cleaner application approved.',
-      preferred_station_id: zoneId,
-      assigned_station_ids: [],
-      assigned_zones: [zoneId],
-      volunteer_status: 'approved',
-      availability: app.availability,
-      reviewed_by: actor.uid,
-      reviewed_at: now,
-      is_deleted: false,
-      is_demo_seed: false,
-      created_at: now,
-      updated_at: now,
-    });
-    batch.set(doc(db, 'cleanerAssignments', assignmentId), {
-      cleaner_uid: app.applicant_uid,
-      cleaner_name_snapshot: app.full_name,
-      zone_id: zoneId,
-      building_id: buildingId || null,
-      floor_ids: floorIds,
-      area_ids: areaIds,
-      assignment_type: floorIds.length > 0 || areaIds.length > 0 ? 'floor_assignment' : 'primary_zone',
-      collection_verification_duty: false,
-      active: true,
-      start_date: new Date().toISOString().slice(0, 10),
-      notes: 'Initial assignment created during Cleaner application approval.',
-      created_by: actor.uid,
-      updated_by: actor.uid,
-      created_at: now,
-      updated_at: now,
-    });
-    batch.update(appRef, {
-      status: 'approved', reviewed_by: actor.uid, reviewed_at: now,
-      assigned_zone_id: zoneId, assignment_id: assignmentId, updated_at: now,
-    });
-  } else {
-    const reason = sanitizeMultilineText(input.rejectionReason || '', 300);
-    if (reason.length < 3) throw new Error('Provide a short reason for rejecting the application.');
-    batch.update(appRef, {
-      status: 'rejected', reviewed_by: actor.uid, reviewed_at: now,
-      rejection_reason: reason, updated_at: now,
-    });
+  } else if (rejectionReason.length < 3) {
+    throw new Error('Provide a short reason for rejecting the application.');
   }
-  await batch.commit();
+
+  // Transactional re-read prevents two Admins from approving the same Pending
+  // application concurrently and creating duplicate assignments or role writes.
+  await runTransaction(db, async transaction => {
+    const [latestAppSnap, latestRoleSnap, existingCleanerProfileSnap] = await Promise.all([
+      transaction.get(appRef),
+      transaction.get(roleRef),
+      transaction.get(cleanerProfileRef),
+    ]);
+    if (!latestAppSnap.exists()) throw new Error('Cleaner application was not found.');
+    const latestApp = latestAppSnap.data() as CleanerApplication;
+    if (latestApp.status !== 'pending') throw new Error('This application has already been reviewed.');
+    if (latestApp.applicant_uid !== initialApp.applicant_uid) {
+      throw new Error('The application owner changed during review. Refresh and try again.');
+    }
+
+    const currentRole = latestRoleSnap.exists() ? (latestRoleSnap.data() as UserRoleDoc) : null;
+    if (currentRole?.roles?.some(role => role === 'admin' || role === 'super_admin')) {
+      throw new Error('Privileged accounts cannot be converted through Cleaner onboarding.');
+    }
+    if (currentRole?.roles?.some(role => role => role === 'volunteer' || role === 'waste_manager') || existingCleanerProfileSnap.exists()) {
+      throw new Error('An existing Volunteer profile or role was found. Preserve it and complete a separate Admin-reviewed role migration before Cleaner approval.');
+    }
+    if (currentRole?.roles?.includes('cleaner')) {
+      throw new Error('This account already has the Cleaner role.');
+    }
+
+    const now = serverTimestamp();
+    if (input.decision === 'approved') {
+      const approvedRoles = Array.from(new Set<UserRoleDoc['roles'][number]>([
+        ...(currentRole?.roles || []),
+        'cleaner',
+      ]));
+      transaction.set(roleRef, {
+        uid: latestApp.applicant_uid,
+        roles: approvedRoles,
+        assigned_station_ids: currentRole?.assigned_station_ids || [],
+        assigned_zones: [zoneId],
+        assigned_by: actor.uid,
+        updated_at: now,
+      });
+      transaction.set(cleanerProfileRef, {
+        uid: latestApp.applicant_uid,
+        display_name: latestApp.full_name,
+        email: latestApp.applicant_email,
+        university_id: 'baust',
+        department: latestApp.applicant_type === 'student' ? 'BAUST Student' : 'BAUST Staff',
+        student_id: latestApp.institutional_id,
+        phone: latestApp.phone,
+        motivation: latestApp.additional_details || latestApp.experience || 'Cleaner application approved.',
+        preferred_station_id: zoneId,
+        assigned_station_ids: [],
+        assigned_zones: [zoneId],
+        volunteer_status: 'approved',
+        availability: latestApp.availability,
+        reviewed_by: actor.uid,
+        reviewed_at: now,
+        is_deleted: false,
+        is_demo_seed: false,
+        created_at: now,
+        updated_at: now,
+      });
+      transaction.set(doc(db, 'cleanerAssignments', assignmentId), {
+        cleaner_uid: latestApp.applicant_uid,
+        cleaner_name_snapshot: latestApp.full_name,
+        zone_id: zoneId,
+        building_id: buildingId || null,
+        floor_ids: floorIds,
+        area_ids: areaIds,
+        assignment_type: floorIds.length > 0 || areaIds.length > 0 ? 'floor_assignment' : 'primary_zone',
+        collection_verification_duty: false,
+        active: true,
+        start_date: startDate,
+        notes: 'Initial assignment created during Cleaner application approval.',
+        created_by: actor.uid,
+        updated_by: actor.uid,
+        created_at: now,
+        updated_at: now,
+      });
+      transaction.update(appRef, {
+        status: 'approved',
+        reviewed_by: actor.uid,
+        reviewed_at: now,
+        assigned_zone_id: zoneId,
+        assignment_id: assignmentId,
+        updated_at: now,
+      });
+    } else {
+      transaction.update(appRef, {
+        status: 'rejected',
+        reviewed_by: actor.uid,
+        reviewed_at: now,
+        rejection_reason: rejectionReason,
+        updated_at: now,
+      });
+    }
+  });
+
   // The application decision and its role/profile/assignment writes are already
   // committed atomically. Audit logging is best-effort so a secondary log failure
   // cannot make the UI report a failed approval and encourage a duplicate retry.
@@ -223,11 +261,11 @@ export async function reviewCleanerApplication(input: {
     await recordAuditLog({
       action: input.decision === 'approved' ? 'CLEANER_APPLICATION_APPROVED' : 'CLEANER_APPLICATION_REJECTED',
       entityType: 'cleanerApplication',
-      entityId: app.applicant_uid,
+      entityId: initialApp.applicant_uid,
       relatedDocumentId: input.applicationId,
       description: input.decision === 'approved'
-        ? `Approved Cleaner application for ${app.full_name}.`
-        : `Rejected Cleaner application for ${app.full_name}.`,
+        ? `Approved Cleaner application for ${initialApp.full_name}.`
+        : `Rejected Cleaner application for ${initialApp.full_name}.`,
     });
   } catch (auditError) {
     console.warn('Cleaner application decision saved, but its audit log could not be written:', auditError);
