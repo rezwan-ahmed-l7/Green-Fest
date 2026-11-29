@@ -154,7 +154,7 @@ function GreenFestApp() {
   }
 
   if (view === 'cleaner_apply') {
-    return <CleanerApplyPage onBackHome={() => navigateView('landing')} />;
+    return <CleanerApplyPage onBackHome={() => navigateView('landing')} onEnterPortal={handleEnterPortal} />;
   }
 
   if (view === 'register_volunteer') {
