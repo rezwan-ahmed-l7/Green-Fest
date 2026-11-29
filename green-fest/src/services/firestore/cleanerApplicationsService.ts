@@ -106,6 +106,27 @@ export async function reviewCleanerApplication(input: {
       assigned_by: actor.uid,
       updated_at: now,
     });
+    batch.set(doc(db, 'volunteers', app.applicant_uid), {
+      uid: app.applicant_uid,
+      display_name: app.full_name,
+      email: app.applicant_email,
+      university_id: 'baust',
+      department: app.applicant_type === 'student' ? 'BAUST Student' : 'BAUST Staff',
+      student_id: app.institutional_id,
+      phone: app.phone,
+      motivation: app.additional_details || app.experience || 'Cleaner application approved.',
+      preferred_station_id: zoneId,
+      assigned_station_ids: [],
+      assigned_zones: [zoneId],
+      volunteer_status: 'approved',
+      availability: app.availability,
+      reviewed_by: actor.uid,
+      reviewed_at: now,
+      is_deleted: false,
+      is_demo_seed: false,
+      created_at: now,
+      updated_at: now,
+    });
     batch.set(doc(db, 'cleanerAssignments', assignmentId), {
       cleaner_uid: app.applicant_uid,
       cleaner_name_snapshot: app.full_name,
