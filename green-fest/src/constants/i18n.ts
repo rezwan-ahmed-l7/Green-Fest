@@ -227,30 +227,30 @@ export const TRANSLATIONS: Record<LanguageCode, Record<string, string>> = {
     wantVerifyWeights: 'Joining as campus cleaning staff?',
     emailVerifyNotice:
       'Email verification is enforced before submitting campus issue reports or cleaner logs.',
-    volunteerAppTitle: 'Campus Cleaner Application',
+    volunteerAppTitle: 'Campus Volunteer Application',
     volunteerAppSub:
-      'Apply to join the BAUST Campus Cleaning & Waste Management team. Applications enter a pending queue and require Admin approval.',
+      'Apply to join the BAUST Campus Volunteer team. Applications enter a pending queue and require Admin approval.',
     volunteerStep1: '1. Sign In / Details',
     volunteerStep2: '2. Submit Application',
-    volunteerStep3: '3. Admin Review & Zone Assignment',
+    volunteerStep3: '3. Admin Review & Station Assignment',
     volunteerSignedInGoogle:
-      'Signed in with Google for Cleaner Onboarding! Review your details below and submit your application.',
-    checkingVolunteerStatus: 'Checking your Cleaner application status...',
-    volunteerAccessApproved: 'Cleaner Access Approved',
+      'Signed in with Google for Volunteer registration! Review your details below and submit your application.',
+    checkingVolunteerStatus: 'Checking your Volunteer application status...',
+    volunteerAccessApproved: 'Volunteer Access Approved',
     volunteerAlreadyApprovedDesc:
-      'Your account is already approved as a BAUST Campus Cleaner.',
+      'Your account is already approved as a BAUST Campus Volunteer.',
     assignedStationsPrefix: 'Assigned zones',
     openPortalDashboard: 'Open Portal Dashboard',
     appUnderReview: 'Application Under Review',
     appUnderReviewDesc:
-      'Your Cleaner application is in the Admin review queue. Duplicate submissions are paused while your application is pending.',
+      'Your Volunteer application is in the Admin review queue. Duplicate submissions are paused while your application is pending.',
     applicantLabel: 'Applicant',
     availabilityShort: 'Availability',
     preferredStationShort: 'Preferred Zone',
     continueParticipantWhileWaiting: 'Continue to Participant Portal While Waiting',
-    volunteerSuspendedTitle: 'Cleaner Access Suspended',
+    volunteerSuspendedTitle: 'Volunteer Access Suspended',
     volunteerSuspendedDesc:
-      'Your cleaner assignment is currently suspended. Please contact a BAUST GreenFest Admin for status review.',
+      'Your Volunteer access is currently suspended. Please contact a BAUST GreenFest Admin for status review.',
     prevAppNotApproved: 'Previous Application Not Approved',
     prevAppDeclinedFallback:
       'Your previous application was declined by an Admin. You can update your details and submit again.',
@@ -266,7 +266,7 @@ export const TRANSLATIONS: Record<LanguageCode, Record<string, string>> = {
     registerParticipantInstead: 'Register as Student / Staff instead',
     alreadyRegisteredSignIn: 'Already registered? Sign in',
     volunteerIsolationNote:
-      'Submitting a Cleaner application does not grant Participant or Cleaner portal access automatically. Cleaner tools remain locked until an Admin approves your application.',
+      'Submitting a Volunteer application does not grant Cleaner access. Admin approval grants the Volunteer role only; Cleaner operations require a separate Cleaner application and approval.',
     errInvalidEmail: 'Please enter a valid email address.',
     errPasswordLength: 'Password must be at least 6 characters.',
     errPasswordMismatch: 'Password and Confirm Password do not match.',
@@ -1038,30 +1038,30 @@ export const TRANSLATIONS: Record<LanguageCode, Record<string, string>> = {
     wantVerifyWeights: 'ক্যাম্পাস পরিচ্ছন্নতা দলে যোগ দিতে চান?',
     emailVerifyNotice:
       'ক্যাম্পাস সমস্যা প্রতিবেদন বা পরিচ্ছন্নতা লগ জমা দেওয়ার আগে ইমেইল যাচাই করা বাধ্যতামূলক।',
-    volunteerAppTitle: 'ক্যাম্পাস পরিচ্ছন্নতাকর্মী আবেদন',
+    volunteerAppTitle: 'ক্যাম্পাস স্বেচ্ছাসেবক আবেদন',
     volunteerAppSub:
-      'বিএইউএসটি ক্যাম্পাস পরিচ্ছন্নতা ও বর্জ্য ব্যবস্থাপনা দলে যোগ দিতে আবেদন করুন। আবেদনসমূহ অ্যাডমিন অনুমোদনের জন্য অপেক্ষমাণ তালিকায় যুক্ত হয়।',
+      'বিএইউএসটি ক্যাম্পাস স্বেচ্ছাসেবক দলে যোগ দিতে আবেদন করুন। আবেদনসমূহ অ্যাডমিন অনুমোদনের জন্য অপেক্ষমাণ তালিকায় যুক্ত হয়।',
     volunteerStep1: '১. সাইন ইন ও তথ্য',
     volunteerStep2: '২. আবেদন জমা',
-    volunteerStep3: '৩. অ্যাডমিন পর্যালোচনা ও জোন নির্ধারণ',
+    volunteerStep3: '৩. অ্যাডমিন পর্যালোচনা ও স্টেশন নির্ধারণ',
     volunteerSignedInGoogle:
-      'পরিচ্ছন্নতাকর্মী অনবোর্ডিংয়ের জন্য গুগল দিয়ে সাইন ইন সম্পন্ন হয়েছে! নিচের তথ্য যাচাই করে আপনার আবেদন জমা দিন।',
-    checkingVolunteerStatus: 'আপনার পরিচ্ছন্নতাকর্মী আবেদনের অবস্থা যাচাই করা হচ্ছে...',
-    volunteerAccessApproved: 'পরিচ্ছন্নতাকর্মী অ্যাক্সেস অনুমোদিত',
+      'স্বেচ্ছাসেবক নিবন্ধনের জন্য গুগল দিয়ে সাইন ইন সম্পন্ন হয়েছে! নিচের তথ্য যাচাই করে আপনার আবেদন জমা দিন।',
+    checkingVolunteerStatus: 'আপনার স্বেচ্ছাসেবক আবেদনের অবস্থা যাচাই করা হচ্ছে...',
+    volunteerAccessApproved: 'স্বেচ্ছাসেবক অ্যাক্সেস অনুমোদিত',
     volunteerAlreadyApprovedDesc:
-      'আপনার অ্যাকাউন্ট ইতিমধ্যেই বিএইউএসটি ক্যাম্পাস পরিচ্ছন্নতাকর্মী হিসেবে অনুমোদিত হয়েছে।',
+      'আপনার অ্যাকাউন্ট ইতিমধ্যেই বিএইউএসটি ক্যাম্পাস স্বেচ্ছাসেবক হিসেবে অনুমোদিত হয়েছে।',
     assignedStationsPrefix: 'নির্ধারিত জোনসমূহ',
     openPortalDashboard: 'পোর্টাল ড্যাশবোর্ড খুলুন',
     appUnderReview: 'আবেদন পর্যালোচনাধীন',
     appUnderReviewDesc:
-      'আপনার পরিচ্ছন্নতাকর্মী আবেদন অ্যাডমিন পর্যালোচনায় রয়েছে। পর্যালোচনা শেষ না হওয়া পর্যন্ত পুনরায় আবেদন বন্ধ রাখা হয়েছে।',
+      'আপনার স্বেচ্ছাসেবক আবেদন অ্যাডমিন পর্যালোচনায় রয়েছে। পর্যালোচনা শেষ না হওয়া পর্যন্ত পুনরায় আবেদন বন্ধ রাখা হয়েছে।',
     applicantLabel: 'আবেদনকারী',
     availabilityShort: 'উপস্থিতি',
     preferredStationShort: 'পছন্দের জোন',
     continueParticipantWhileWaiting: 'অপেক্ষাকালীন অংশগ্রহণকারী পোর্টালে যান',
-    volunteerSuspendedTitle: 'পরিচ্ছন্নতাকর্মী অ্যাক্সেস স্থগিত',
+    volunteerSuspendedTitle: 'স্বেচ্ছাসেবক অ্যাক্সেস স্থগিত',
     volunteerSuspendedDesc:
-      'আপনার পরিচ্ছন্নতাকর্মী দায়িত্ব বর্তমানে স্থগিত রয়েছে। পর্যালোচনার জন্য বিএইউএসটি গ্রীনফেস্ট অ্যাডমিনের সাথে যোগাযোগ করুন।',
+      'আপনার স্বেচ্ছাসেবক অ্যাক্সেস বর্তমানে স্থগিত রয়েছে। পর্যালোচনার জন্য বিএইউএসটি গ্রীনফেস্ট অ্যাডমিনের সাথে যোগাযোগ করুন।',
     prevAppNotApproved: 'পূর্ববর্তী আবেদন অনুমোদিত হয়নি',
     prevAppDeclinedFallback:
       'আপনার পূর্ববর্তী আবেদন অ্যাডমিন কর্তৃক প্রত্যাখ্যাত হয়েছে। আপনি তথ্য হালনাগাদ করে পুনরায় আবেদন করতে পারেন।',
@@ -1077,7 +1077,7 @@ export const TRANSLATIONS: Record<LanguageCode, Record<string, string>> = {
     registerParticipantInstead: 'এর পরিবর্তে শিক্ষার্থী / স্টাফ হিসেবে নিবন্ধন করুন',
     alreadyRegisteredSignIn: 'ইতিমধ্যে নিবন্ধিত? সাইন ইন করুন',
     volunteerIsolationNote:
-      'পরিচ্ছন্নতাকর্মী আবেদন জমা দিলে স্বয়ংক্রিয়ভাবে অংশগ্রহণকারী বা পরিচ্ছন্নতাকর্মী পোর্টালের অনুমতি পাওয়া যায় না। অ্যাডমিন অনুমোদন না দেওয়া পর্যন্ত টুলসমূহ বন্ধ থাকবে।',
+      'স্বেচ্ছাসেবক আবেদন জমা দিলে Cleaner access পাওয়া যায় না। Admin অনুমোদন দিলে শুধু Volunteer role দেওয়া হবে; Cleaner কাজের জন্য আলাদা Cleaner আবেদন ও অনুমোদন লাগবে।',
     errInvalidEmail: 'সঠিক ইমেইল ঠিকানা লিখুন।',
     errPasswordLength: 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।',
     errPasswordMismatch: 'পাসওয়ার্ড এবং নিশ্চিতকরণ পাসওয়ার্ড মেলেনি।',
