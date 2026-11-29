@@ -25,6 +25,8 @@ test('Cleaner registration is a separate route and records a pending application
   assert.match(rules, /match \/cleanerApplications\/\{applicationId\}/);
   assert.match(rules, /applicationId == request\.auth\.uid/);
   assert.match(rules, /allow list: if isAdmin\(\)/);
+  assert.match(rules, /roles\.hasOnly\(\['participant'\]\)/);
+  assert.match(rules, /request\.auth\.token\.email != 'rezwanahmedtorabee\.s7@gmail\.com'/);
   const volunteerService = readProjectFile('src/services/firestore/operationsService.ts');
   const volunteerPage = readProjectFile('src/pages/VolunteerApplyPage.tsx');
   const translations = readProjectFile('src/constants/i18n.ts');
