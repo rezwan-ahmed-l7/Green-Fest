@@ -29,7 +29,6 @@ import {
   VolunteerStatus,
 } from '../../types/models';
 import {
-  BAUST_PROPOSED_ASSIGNMENT_SLOTS,
   formatLocalDateYmd,
   isGenuineActiveCleaner,
   isLegacyOrDemoVolunteer,
@@ -577,59 +576,55 @@ export const AdminCleanersAssignmentsSection: React.FC<AdminCleanersAssignmentsS
 
       {activeTab === 'assignments' && (
         <div className="space-y-6">
-          {/* 7 BAUST Assignment Slots & Warnings */}
+          {/* Assignment coverage is generated from the seven live campus zones, never from hard-coded seed slots. */}
           <div className="neo-card rounded-2xl p-5 space-y-3">
             <h3 className="text-sm font-bold flex items-center gap-2">
               <UserCheck className="w-4 h-4 text-emerald-700" />
-              {tr('BAUST 7-Cleaner Assignment Plan', 'BAUST ৭ জন ক্লিনার দায়িত্ব পরিকল্পনা')}
+              {tr('Live Zone Assignment Coverage', 'বিদ্যমান জোনভিত্তিক দায়িত্ব')}
             </h3>
             <p className="text-xs text-slate-500">
-              {tr(
-                'Click any slot below to load it into the assignment editor and link a real approved Cleaner.',
-                'নিচের যেকোনো স্লটে ক্লিক করে অনুমোদিত ক্লিনার নির্ধারণ করুন।'
-              )}
+              {tr('Each card represents an existing campus zone from Firestore. Preferences and suggested slots never replace the live campus hierarchy.', 'প্রতিটি কার্ড Firestore-এর বিদ্যমান ক্যাম্পাস জোন থেকে তৈরি। কোনো অনুমানভিত্তিক স্লট বিদ্যমান জোন পরিবর্তন করবে না।')}
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-              {BAUST_PROPOSED_ASSIGNMENT_SLOTS.map((slot) => {
-                const match = assignments.find((a) => a.id === slot.id);
-                const unassigned = !match || !match.cleaner_uid;
-                return (
-                  <button
-                    key={slot.id}
-                    type="button"
-                    onClick={() => {
-                      setEditAssignId(match?.id || slot.id);
-                      setSlotLabel(slot.slot_label);
-                      setAssignCleanerUid(match?.cleaner_uid || '');
-                      setAssignZoneId(slot.zone_id);
-                      setAssignBuildingId(slot.building_id || '');
-                      setAssignFloorIds(slot.floor_ids);
-                      setAssignAreaIds(slot.area_ids);
-                      setAssignType(slot.assignment_type);
-                      setAssignVerificationDuty(Boolean(match?.collection_verification_duty));
-                      setAssignActive(match ? match.active : true);
-                    }}
-                    className={`text-left rounded-xl p-3 border transition-colors ${
-                      unassigned
-                        ? 'border-amber-300 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-950/20'
-                        : 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/50 dark:bg-emerald-950/20'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="font-mono text-[11px] font-bold">{slot.slot_label}</span>
-                      {unassigned && <ShieldAlert className="w-3.5 h-3.5 text-amber-600 shrink-0" />}
-                    </div>
-                    <p className="mt-1 font-semibold">
-                      {match?.cleaner_name_snapshot || tr('Unassigned Slot', 'অনির্ধারিত স্লট')}
-                    </p>
-                    <p className="text-[11px] text-slate-500">
-                      {zoneMap.get(slot.zone_id)?.name || slot.zone_id}
-                      {match?.collection_verification_duty ? ' · Verification Duty' : ''}
-                    </p>
-                  </button>
-                );
-              })}
-            </div>
+            {zones.length === 0 ? (
+              <EmptyState title={tr('No campus zones available', 'কোনো ক্যাম্পাস জোন পাওয়া যায়নি')} description={tr('Verify the named Firestore database and its existing seven-zone hierarchy.', 'Named Firestore database ও বিদ্যমান সাতটি জোন যাচাই করুন।')} />
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+                {zones.filter(z => z.active).map(zone => {
+                  const zoneAssignments = assignments.filter(a => a.zone_id === zone.id);
+                  const match = zoneAssignments.find(a => a.active && a.cleaner_uid) || zoneAssignments[0];
+                  const unassigned = !zoneAssignments.some(a => a.active && a.cleaner_uid);
+                  return (
+                    <button
+                      key={zone.id}
+                      type="button"
+                      onClick={() => {
+                        setEditAssignId(match?.id);
+                        setSlotLabel(match?.slot_label || `${zone.zone_code} — Primary Cleaning`);
+                        setAssignCleanerUid(match?.cleaner_uid || '');
+                        setAssignZoneId(zone.id);
+                        setAssignBuildingId(match?.building_id || '');
+                        setAssignFloorIds(match?.floor_ids || []);
+                        setAssignAreaIds(match?.area_ids || []);
+                        setAssignType(match?.assignment_type || 'primary_zone');
+                        setAssignVerificationDuty(Boolean(match?.collection_verification_duty));
+                        setAssignActive(match ? match.active : true);
+                        setAssignStartDate(match?.start_date || formatLocalDateYmd());
+                        setAssignEndDate(match?.end_date || '');
+                        setAssignNotes(match?.notes || '');
+                      }}
+                      className={`text-left rounded-xl p-3 border transition-colors ${unassigned ? 'border-amber-300 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-950/20' : 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/50 dark:bg-emerald-950/20'}`}
+                    >
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="font-mono text-[11px] font-bold">{zone.zone_code} — {cleanDisplayText(zone.name)}</span>
+                        {unassigned && <ShieldAlert className="w-3.5 h-3.5 text-amber-600 shrink-0" />}
+                      </div>
+                      <p className="mt-1 font-semibold">{zoneAssignments.filter(a => a.active && a.cleaner_uid).map(a => a.cleaner_name_snapshot || approvedCleaners.find(c => c.uid === a.cleaner_uid)?.display_name || a.cleaner_uid).join(', ') || tr('No active Cleaner assigned', 'কোনো সক্রিয় ক্লিনার নির্ধারিত নেই')}</p>
+                      <p className="text-[11px] text-slate-500">{zoneAssignments.filter(a => a.active).length} {tr('active assignments', 'সক্রিয় দায়িত্ব')}</p>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {/* Assignment Editor Form */}
