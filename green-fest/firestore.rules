@@ -413,7 +413,7 @@ service cloud.firestore {
              data.keys().hasOnly(['title', 'content', 'audience', 'published_by', 'published_at', 'status', 'is_deleted', 'is_demo_seed', 'dataset_id', 'seed_version', 'created_at', 'updated_at']) &&
              data.title is string && data.title.size() >= 2 && data.title.size() <= 140 &&
              data.content is string && data.content.size() >= 2 && data.content.size() <= 2000 &&
-             data.audience in ['all', 'participants', 'cleaners', 'volunteers', 'staff'] &&
+             data.audience in ['General', 'Cleaner'] &&
              isValidId(data.published_by) &&
              data.published_at is timestamp &&
              data.status in ['published', 'draft', 'archived'] &&
