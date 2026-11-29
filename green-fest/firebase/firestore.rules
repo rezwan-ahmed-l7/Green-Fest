@@ -1542,8 +1542,14 @@ service cloud.firestore {
     }
 
     match /announcements/{announcementId} {
-      allow get: if isValidId(announcementId) && ((existing().status == 'published' && existing().is_deleted == false) || isAdmin());
-      allow list: if (existing().status == 'published' && existing().is_deleted == false) || isAdmin();
+      allow get: if isValidId(announcementId) && (
+        isAdmin() ||
+        (existing().status == 'published' && existing().is_deleted == false && existing().audience == 'General') ||
+        (isCleaner() && existing().status == 'published' && existing().is_deleted == false && existing().audience in ['General', 'Cleaner'])
+      );
+      allow list: if isAdmin() ||
+        (existing().status == 'published' && existing().is_deleted == false && existing().audience == 'General') ||
+        (isCleaner() && existing().status == 'published' && existing().is_deleted == false && existing().audience in ['General', 'Cleaner']);
       allow create: if isActiveVerifiedUser() && isAdmin() && isValidId(announcementId) && isValidAnnouncement(incoming()) &&
                        incoming().created_at == request.time && incoming().updated_at == request.time;
       allow update: if isActiveVerifiedUser() && isAdmin() && isValidId(announcementId) && isValidAnnouncement(incoming()) &&
