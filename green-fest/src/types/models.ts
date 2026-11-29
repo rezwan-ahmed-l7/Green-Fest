@@ -894,6 +894,9 @@ export interface IssueReport {
   description: string;
   reporter_uid?: string | null;
   reporter_name?: string | null;
+  reporter_id?: string | null;
+  reporter_type?: 'student' | 'teacher' | 'staff';
+  reporter_contact?: string | null;
   is_anonymous: boolean;
   priority: TaskPriority;
   status: IssueReportStatus;
