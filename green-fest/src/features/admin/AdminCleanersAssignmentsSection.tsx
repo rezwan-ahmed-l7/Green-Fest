@@ -6,6 +6,7 @@ import {
   deactivateCleanerAssignment,
   upsertCleanerAssignment,
 } from '../../services/firestore/assignmentsService';
+import { reviewCleanerApplication } from '../../services/firestore/cleanerApplicationsService';
 import {
   approveAndAssignVolunteer,
   queryVolunteerPlaceholderAudit,
@@ -21,6 +22,7 @@ import {
   CampusFloor,
   CampusZone,
   CleanerAssignment,
+  CleanerApplication,
   CleaningTask,
   UserRoleDoc,
   VolunteerProfile,
@@ -38,6 +40,7 @@ import { EmptyState, StatusLabel } from '../../components/common/DataStates';
 interface AdminCleanersAssignmentsSectionProps {
   activeTab: 'cleaners' | 'assignments';
   volunteers: VolunteerProfile[];
+  cleanerApplications: CleanerApplication[];
   roleDocs: UserRoleDoc[];
   assignments: CleanerAssignment[];
   tasks?: CleaningTask[];
@@ -53,6 +56,7 @@ interface AdminCleanersAssignmentsSectionProps {
 export const AdminCleanersAssignmentsSection: React.FC<AdminCleanersAssignmentsSectionProps> = ({
   activeTab,
   volunteers,
+  cleanerApplications,
   roleDocs,
   assignments,
   tasks = [],
@@ -70,6 +74,8 @@ export const AdminCleanersAssignmentsSection: React.FC<AdminCleanersAssignmentsS
   const [busy, setBusy] = useState(false);
   const [filterStatus, setFilterStatus] = useState<'all' | VolunteerStatus>('all');
   const [cleanerSearch, setCleanerSearch] = useState('');
+  const [finalZoneByApplication, setFinalZoneByApplication] = useState<Record<string, string>>({});
+  const [rejectionReasonByApplication, setRejectionReasonByApplication] = useState<Record<string, string>>({});
 
   // Review modal (onboarding approval / suspension)
   const [reviewVol, setReviewVol] = useState<VolunteerProfile | null>(null);
@@ -192,6 +198,25 @@ export const AdminCleanersAssignmentsSection: React.FC<AdminCleanersAssignmentsS
         )
       );
       setReviewVol(null);
+    } catch (err) {
+      onError(formatFriendlyFirestoreError(err, language));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleCleanerApplicationDecision = async (application: CleanerApplication, decision: 'approved' | 'rejected') => {
+    setBusy(true);
+    try {
+      await reviewCleanerApplication({
+        applicationId: application.id,
+        decision,
+        assignedZoneId: finalZoneByApplication[application.id] || application.preferred_zone_id,
+        rejectionReason: rejectionReasonByApplication[application.id] || '',
+      });
+      onSuccess(decision === 'approved'
+        ? tr(`Approved Cleaner application for ${application.full_name} and created the initial assignment.`, `${application.full_name}-এর আবেদন অনুমোদন ও প্রাথমিক দায়িত্ব নির্ধারণ করা হয়েছে।`)
+        : tr(`Rejected Cleaner application for ${application.full_name}.`, `${application.full_name}-এর আবেদন বাতিল করা হয়েছে।`));
     } catch (err) {
       onError(formatFriendlyFirestoreError(err, language));
     } finally {
@@ -348,6 +373,43 @@ export const AdminCleanersAssignmentsSection: React.FC<AdminCleanersAssignmentsS
             >
               Review Placeholder Names
             </button>
+          </div>
+
+          <div className="neo-card rounded-2xl p-5 space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h4 className="text-sm font-bold">{tr('Separate Cleaner Applications', 'আলাদা ক্লিনার আবেদন')}</h4>
+                <p className="text-xs text-slate-500">{tr('These applications are independent from Volunteer registration. Applicants receive no Cleaner role until approval.', 'এই আবেদন Volunteer নিবন্ধন থেকে আলাদা। অনুমোদনের আগে আবেদনকারী Cleaner role পাবে না।')}</p>
+              </div>
+              <span className="text-xs font-semibold rounded-lg px-2 py-1 bg-amber-100 text-amber-900">{cleanerApplications.filter(a => a.status === 'pending').length} {tr('pending', 'অপেক্ষমাণ')}</span>
+            </div>
+            {cleanerApplications.filter(a => a.status === 'pending').length === 0 ? (
+              <p className="text-xs text-slate-500">{tr('No pending Cleaner applications.', 'কোনো অপেক্ষমাণ ক্লিনার আবেদন নেই।')}</p>
+            ) : cleanerApplications.filter(a => a.status === 'pending').map(application => (
+              <div key={application.id} className="rounded-xl border border-emerald-900/10 dark:border-white/10 p-4 space-y-3">
+                <div className="flex flex-wrap justify-between gap-2">
+                  <div><p className="text-sm font-bold">{cleanDisplayText(application.full_name)}</p><p className="text-xs text-slate-500">{application.applicant_email} · {application.applicant_type.toUpperCase()} · ID: {application.institutional_id}</p></div>
+                  <StatusLabel status="pending" />
+                </div>
+                <div className="grid sm:grid-cols-2 gap-2 text-xs">
+                  <p><b>{tr('Contact:', 'যোগাযোগ:')}</b> {application.phone}</p>
+                  <p><b>{tr('Availability:', 'সময়:')}</b> {application.availability}</p>
+                  <p><b>{tr('Preferred zone:', 'পছন্দের জোন:')}</b> {zoneMap.get(application.preferred_zone_id)?.name || application.preferred_zone_id}</p>
+                  <p><b>{tr('Preferred building:', 'পছন্দের ভবন:')}</b> {buildings.find(b => b.id === application.preferred_building_id)?.name || tr('No preference', 'পছন্দ নেই')}</p>
+                  <p className="sm:col-span-2"><b>{tr('Preferred work:', 'পছন্দের কাজ:')}</b> {application.preferred_work_types.join(', ')}</p>
+                  {application.experience && <p className="sm:col-span-2"><b>{tr('Experience:', 'অভিজ্ঞতা:')}</b> {application.experience}</p>}
+                  {application.additional_details && <p className="sm:col-span-2"><b>{tr('Additional details:', 'অতিরিক্ত তথ্য:')}</b> {application.additional_details}</p>}
+                </div>
+                <div className="grid sm:grid-cols-2 gap-2">
+                  <label className="text-xs space-y-1">{tr('Final Admin-assigned zone', 'অ্যাডমিনের চূড়ান্ত জোন')} *<select value={finalZoneByApplication[application.id] || application.preferred_zone_id} onChange={e=>setFinalZoneByApplication(old=>({...old,[application.id]:e.target.value}))} className="w-full px-3 py-2 rounded-xl neo-inset text-xs">{zones.filter(z=>z.active).map(z=><option key={z.id} value={z.id}>{z.zone_code} — {cleanDisplayText(z.name)}</option>)}</select></label>
+                  <label className="text-xs space-y-1">{tr('Rejection reason (required to reject)', 'বাতিলের কারণ (Reject করতে আবশ্যক)')}<input value={rejectionReasonByApplication[application.id] || ''} onChange={e=>setRejectionReasonByApplication(old=>({...old,[application.id]:e.target.value}))} maxLength={300} className="w-full px-3 py-2 rounded-xl neo-inset text-xs" /></label>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" disabled={busy || zones.length===0} onClick={()=>void handleCleanerApplicationDecision(application,'approved')} className="px-4 py-2 rounded-xl bg-emerald-800 text-white text-xs font-semibold disabled:opacity-50">{tr('Approve & assign', 'অনুমোদন ও দায়িত্ব দিন')}</button>
+                  <button type="button" disabled={busy || (rejectionReasonByApplication[application.id] || '').trim().length<3} onClick={()=>void handleCleanerApplicationDecision(application,'rejected')} className="px-4 py-2 rounded-xl border border-rose-300 text-rose-700 dark:text-rose-300 text-xs font-semibold disabled:opacity-50">{tr('Reject application', 'আবেদন বাতিল')}</button>
+                </div>
+              </div>
+            ))}
           </div>
 
           <div className="neo-card rounded-2xl p-5 space-y-4">
