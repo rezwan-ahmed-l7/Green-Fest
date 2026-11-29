@@ -890,7 +890,7 @@ service cloud.firestore {
 
     function isValidIssueReport(data) {
       return data.keys().hasAll(['zone_id', 'issue_type', 'description', 'is_anonymous', 'priority', 'status', 'assigned_cleaner_uids', 'unassigned_for_admin', 'is_deleted', 'created_at', 'updated_at']) &&
-             data.keys().hasOnly(['zone_id', 'building_id', 'floor_id', 'area_id', 'bin_id', 'bin_code', 'issue_type', 'description', 'reporter_uid', 'reporter_name', 'is_anonymous', 'priority', 'status', 'assigned_cleaner_uids', 'unassigned_for_admin', 'due_date', 'resolution_notes', 'admin_notes', 'resolved_by', 'resolved_at', 'verified_by', 'verified_at', 'action_history', 'is_deleted', 'created_at', 'updated_at']) &&
+             data.keys().hasOnly(['zone_id', 'building_id', 'floor_id', 'area_id', 'bin_id', 'bin_code', 'issue_type', 'description', 'reporter_uid', 'reporter_name', 'reporter_id', 'reporter_type', 'reporter_contact', 'is_anonymous', 'priority', 'status', 'assigned_cleaner_uids', 'unassigned_for_admin', 'due_date', 'resolution_notes', 'admin_notes', 'resolved_by', 'resolved_at', 'verified_by', 'verified_at', 'action_history', 'is_deleted', 'created_at', 'updated_at']) &&
              isValidId(data.zone_id) &&
              isOptNullableString(data, 'building_id', 128) &&
              isOptNullableString(data, 'floor_id', 128) &&
@@ -901,6 +901,9 @@ service cloud.firestore {
              data.description is string && data.description.size() >= 5 && data.description.size() <= 600 &&
              isOptNullableString(data, 'reporter_uid', 128) &&
              isOptNullableString(data, 'reporter_name', 100) &&
+             isOptNullableString(data, 'reporter_id', 40) &&
+             (!('reporter_type' in data) || data.reporter_type in ['student', 'teacher', 'staff']) &&
+             isOptNullableString(data, 'reporter_contact', 120) &&
              data.is_anonymous is bool &&
              isValidPriority(data.priority) &&
              data.status in ['open', 'assigned', 'in_progress', 'resolved', 'verified', 'closed', 'reopened'] &&
@@ -1803,14 +1806,19 @@ service cloud.firestore {
                           incoming().priority == 'medium' &&
                           incoming().status in ['open', 'assigned']) ||
                          (!isSignedIn() &&
-                          incoming().is_anonymous == true &&
+                          incoming().is_anonymous == false &&
                           incoming().get('reporter_uid', null) == null &&
+                          incoming().reporter_name is string &&
+                          incoming().reporter_name.size() >= 2 &&
+                          incoming().reporter_id is string &&
+                          incoming().reporter_id.size() >= 2 &&
+                          incoming().reporter_type in ['student', 'teacher', 'staff'] &&
+                          incoming().reporter_contact is string &&
+                          incoming().reporter_contact.size() >= 6 &&
                           incoming().priority == 'medium' &&
                           incoming().status == 'open' &&
                           incoming().assigned_cleaner_uids.size() == 0 &&
-                          incoming().unassigned_for_admin == true &&
-                          exists(/databases/$(database)/documents/systemSettings/campus) &&
-                          get(/databases/$(database)/documents/systemSettings/campus).data.allow_anonymous_issue_reports == true)
+                          incoming().unassigned_for_admin == true)
                        );
       allow update: if isActiveVerifiedUser() && isValidId(reportId) && isValidIssueReport(incoming()) &&
                        incoming().created_at == existing().created_at &&
