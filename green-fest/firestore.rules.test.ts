@@ -351,3 +351,9 @@ test('Campus hierarchy remains public-readable without exposing private reports'
   }
   assert.match(rulesText, /match \/issueReports\/\{reportId\}[\s\S]*?allow list: if isAdmin\(\) \|\|/);
 });
+
+
+test('Announcement audience is restricted to exactly General and Cleaner', () => {
+  assert.match(rulesText, /data\.audience in \['General', 'Cleaner'\]/);
+  assert.doesNotMatch(rulesText, /data\.audience in \['all', 'participants', 'cleaners', 'volunteers', 'staff'\]/);
+});
