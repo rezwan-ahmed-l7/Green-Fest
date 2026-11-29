@@ -113,10 +113,6 @@ export const AdminAnalyticsAuditSettingsSection: React.FC<AdminAnalyticsAuditSet
   const [maintVerify, setMaintVerify] = useState(
     campusSettings?.maintenance_tasks_require_verification ?? true
   );
-  const [allowAnon, setAllowAnon] = useState(
-    campusSettings?.allow_anonymous_issue_reports ?? true
-  );
-
   useEffect(() => {
     if (!campusSettings) return;
     setCampusName(
@@ -128,7 +124,6 @@ export const AdminAnalyticsAuditSettingsSection: React.FC<AdminAnalyticsAuditSet
     );
     setNormalVerify(campusSettings.normal_tasks_require_verification ?? false);
     setMaintVerify(campusSettings.maintenance_tasks_require_verification ?? true);
-    setAllowAnon(campusSettings.allow_anonymous_issue_reports ?? true);
   }, [campusSettings]);
 
   // Waste Category Quick Edit
@@ -197,7 +192,7 @@ export const AdminAnalyticsAuditSettingsSection: React.FC<AdminAnalyticsAuditSet
         default_collection_point: collectionPoint,
         normal_tasks_require_verification: normalVerify,
         maintenance_tasks_require_verification: maintVerify,
-        allow_anonymous_issue_reports: allowAnon,
+        allow_anonymous_issue_reports: true,
       });
       onSuccess(tr('BAUST campus settings updated.', 'ক্যাম্পাস সেটিংস সংরক্ষিত হয়েছে।'));
     } catch (err) {
@@ -537,14 +532,6 @@ export const AdminAnalyticsAuditSettingsSection: React.FC<AdminAnalyticsAuditSet
                     onChange={(e) => setMaintVerify(e.target.checked)}
                   />
                   {tr('Require Admin verification for maintenance tasks', 'রক্ষণাবেক্ষণ কাজের পর অ্যাডমিন যাচাই আবশ্যক')}
-                </label>
-                <label className="flex items-center gap-2 font-semibold text-emerald-800 dark:text-emerald-300">
-                  <input
-                    type="checkbox"
-                    checked={allowAnon}
-                    onChange={(e) => setAllowAnon(e.target.checked)}
-                  />
-                  {tr('Allow anonymous campus issue reports (Public Portal)', 'অতিথিদের বেনামী সমস্যা রিপোর্ট অনুমতি দিন')}
                 </label>
               </div>
               <button
