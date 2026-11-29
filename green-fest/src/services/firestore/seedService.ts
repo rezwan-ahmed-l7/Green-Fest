@@ -250,6 +250,14 @@ export async function initializeCorePlatformDefaults(): Promise<void> {
 export async function seedDemoDataset(
   onProgress?: (label: string, current: number, total: number) => void
 ): Promise<SeedReport> {
+  // This legacy CSE-fest seed writes fictional stations and Volunteer records into the
+  // live campus-operations database. It is intentionally disabled until a reviewed,
+  // BAUST-zone-aware Cleaner dataset replaces it. Never run this against live data.
+  void onProgress;
+  throw new Error(
+    'Legacy festival demo seeding is disabled. Use the reviewed BAUST campus Cleaner demo workflow instead.'
+  );
+
   const actor = auth.currentUser;
   if (!actor || !actor.emailVerified) {
     throw new Error('Verified Admin authentication is required to seed initial data.');
@@ -1074,6 +1082,36 @@ const DEMO_COLLECTIONS = [
   'publicLeaderboard',
 ];
 
+const PROTECTED_OWNER_EMAILS = new Set([
+  'rezwanahmedtorabee.s7@gmail.com',
+  'www.golamfarooktorabee369@gmail.com',
+]);
+
+/**
+ * Protect the two real project owners from demo cleanup, even if a legacy record
+ * was accidentally tagged with demo provenance. Match stable identity fields,
+ * never display names.
+ */
+function isProtectedOwnerRecord(
+  documentId: string,
+  data: Record<string, unknown>
+): boolean {
+  const ownerEmails = new Set([...PROTECTED_OWNER_EMAILS]);
+  const scalarIdentityFields = ['uid', 'user_id', 'applicant_uid', 'cleaner_uid', 'volunteer_uid'];
+  if (scalarIdentityFields.some((field) => typeof data[field] === 'string' && ownerEmails.has(String(data[field]).toLowerCase()))) {
+    return true;
+  }
+
+  const email = typeof data.email === 'string' ? data.email.toLowerCase() : '';
+  if (ownerEmails.has(email)) return true;
+  if (ownerEmails.has(documentId.toLowerCase())) return true;
+
+  const identityArrays = ['member_uids', 'volunteer_uids', 'cleaner_uids', 'participant_uids'];
+  return identityArrays.some((field) =>
+    Array.isArray(data[field]) && data[field].some((value) => typeof value === 'string' && ownerEmails.has(value.toLowerCase()))
+  );
+}
+
 export async function clearDemoDatasetOnly(
   onProgress?: (label: string, current: number, total: number) => void
 ): Promise<{ deleted: number; failed: number }> {
@@ -1097,9 +1135,14 @@ export async function clearDemoDatasetOnly(
           where('dataset_id', '==', DEMO_DATASET_ID)
         )
       );
-      const targetDocs = snap.docs.filter(
-        (d) => d.data().is_demo_seed === true && d.data().dataset_id === DEMO_DATASET_ID
-      );
+      const targetDocs = snap.docs.filter((d) => {
+        const data = d.data();
+        return (
+          data.is_demo_seed === true &&
+          data.dataset_id === DEMO_DATASET_ID &&
+          !isProtectedOwnerRecord(d.id, data as Record<string, unknown>)
+        );
+      });
       if (targetDocs.length === 0) continue;
 
       for (let start = 0; start < targetDocs.length; start += 350) {
