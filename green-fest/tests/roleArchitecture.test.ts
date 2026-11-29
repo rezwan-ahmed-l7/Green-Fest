@@ -104,16 +104,16 @@ test('Scenario 5 & 6: Cleaner-only Admin approval assigns [cleaner] ONLY with ze
     volunteerStatus: 'approved',
   });
   assert.deepEqual(state.rawRoles, ['cleaner']);
-  assert.deepEqual(state.effectiveRoles, ['cleaner']);
+  assert.deepEqual(state.effectiveRoles, ['participant', 'cleaner']);
   assert.equal(state.highestPortal, 'cleaner');
   assert.equal(state.primaryRole, 'cleaner');
   assert.equal(state.isAdmin, false);
   assert.equal(state.isSuperAdmin, false);
 });
 
-test('Scenario 7: Approving an existing Participant as Cleaner assigns clean [cleaner] single operational role and blocks Admin auto-conversion', () => {
+test('Scenario 7: Cleaner approval preserves an existing Participant role and blocks Admin auto-conversion', () => {
   const nextRoles = resolveVolunteerApprovalRoles(['participant'], 'approved');
-  assert.deepEqual(nextRoles, ['cleaner']);
+  assert.deepEqual(nextRoles, ['participant', 'cleaner']);
 
   assert.throws(() => resolveVolunteerApprovalRoles(['admin'], 'approved'));
   assert.throws(() => resolveVolunteerApprovalRoles(['super_admin'], 'approved'));
