@@ -134,7 +134,7 @@ export async function reviewCleanerApplication(input: {
       }
       if (areaIds.length === 0) {
         const areaSnap = await getDocs(query(collection(db, 'areas'), where('building_id', '==', buildingId)));
-        areaIds = areaSnap.docs.filter(d => d.data().zone_id === zoneId && d.data().active !== false).map(d => d.id).slice(0, 30);
+        areaIds = areaSnap.docs.filter(d => d.data().zone_id === zoneId && d.data().active !== false && (!d.data().floor_id || floorIds.includes(d.data().floor_id))).map(d => d.id).slice(0, 30);
       }
     }
 
