@@ -35,20 +35,14 @@ export const AnnouncementsPage: React.FC<AnnouncementsPageProps> = ({
   const audienceOptions = useMemo<SearchableOption[]>(
     () => [
       { value: 'all_filter', label: t('allAudiences'), keywords: 'all' },
-      { value: 'all', label: t('audienceGeneralAll'), keywords: 'general all' },
-      { value: 'participants', label: t('audienceParticipants'), keywords: 'participants students' },
-      { value: 'cleaners', label: t('audienceCleaners'), keywords: 'cleaners' },
-      { value: 'volunteers', label: t('audienceVolunteers'), keywords: 'volunteers' },
-      { value: 'staff', label: t('audienceStaff'), keywords: 'staff admin' },
+      { value: 'General', label: t('audienceGeneralAll'), keywords: 'general all campus users' },
+      { value: 'Cleaner', label: t('audienceCleaners'), keywords: 'cleaner cleaners' },
     ],
     [t]
   );
 
   const getAudienceLabel = (aud: AnnouncementAudience) => {
-    if (aud === 'participants') return t('audienceParticipants');
-    if (aud === 'cleaners') return t('audienceCleaners');
-    if (aud === 'volunteers') return t('audienceVolunteers');
-    if (aud === 'staff') return t('audienceStaff');
+    if (aud === 'Cleaner') return t('audienceCleaners');
     return t('audienceGeneralAll');
   };
 
