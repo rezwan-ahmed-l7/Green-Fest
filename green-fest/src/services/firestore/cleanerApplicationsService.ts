@@ -1,5 +1,5 @@
 import {
-  collection, doc, getDoc, onSnapshot, orderBy, query, serverTimestamp,
+  collection, deleteField, doc, getDoc, onSnapshot, orderBy, query, serverTimestamp,
   setDoc, updateDoc, writeBatch, Unsubscribe,
 } from 'firebase/firestore';
 import { generateSafeDocId, sanitizeMultilineText, sanitizeText } from '../../schemas/validation';
@@ -68,8 +68,18 @@ export async function submitCleanerApplication(input: {
     is_demo_seed: false,
     updated_at: serverTimestamp(),
   };
-  if (existing.exists()) await updateDoc(ref, payload);
-  else await setDoc(ref, { ...payload, created_at: serverTimestamp() });
+  if (existing.exists()) {
+    await updateDoc(ref, {
+      ...payload,
+      reviewed_by: deleteField(),
+      reviewed_at: deleteField(),
+      rejection_reason: deleteField(),
+      assigned_zone_id: deleteField(),
+      assignment_id: deleteField(),
+    });
+  } else {
+    await setDoc(ref, { ...payload, created_at: serverTimestamp() });
+  }
 }
 
 export async function reviewCleanerApplication(input: {
