@@ -11,6 +11,7 @@ import { PARTICIPANT_TABS, ParticipantPortal } from './features/participant/Part
 import { AnnouncementsPage } from './pages/AnnouncementsPage';
 import { AuthPage } from './pages/AuthPage';
 import { GuidePage } from './pages/GuidePage';
+import { CleanerApplyPage } from './pages/CleanerApplyPage';
 import { LandingPage } from './pages/LandingPage';
 import { PublicIssueReportPage } from './pages/PublicIssueReportPage';
 import { StationsPage } from './pages/StationsPage';
@@ -32,7 +33,8 @@ const VIEW_TO_PATH: Record<RouteView, string> = {
   report_issue: '/report-issue',
   login: '/login',
   register_participant: '/register',
-  register_volunteer: '/cleaner-apply',
+  register_volunteer: '/volunteer-apply',
+  cleaner_apply: '/cleaner-apply',
   portal: '/portal',
 };
 
@@ -44,7 +46,8 @@ function pathToView(pathname: string): RouteView {
   if (clean === '/report-issue') return 'report_issue';
   if (clean === '/login') return 'login';
   if (clean === '/register') return 'register_participant';
-  if (clean === '/cleaner-apply' || clean === '/volunteer-apply') return 'register_volunteer';
+  if (clean === '/cleaner-apply') return 'cleaner_apply';
+  if (clean === '/volunteer-apply' || clean === '/register_volunteer') return 'register_volunteer';
   if (clean === '/portal') return 'portal';
   return 'landing';
 }
@@ -148,6 +151,10 @@ function GreenFestApp() {
         onSuccess={handleAuthSuccess}
       />
     );
+  }
+
+  if (view === 'cleaner_apply') {
+    return <CleanerApplyPage onBackHome={() => navigateView('landing')} />;
   }
 
   if (view === 'register_volunteer') {
@@ -284,7 +291,7 @@ function GreenFestApp() {
                 <ParticipantPortal
                   activeTab={currentTab}
                   onChangeTab={setActiveTab}
-                  onApplyCleaner={() => navigateView('register_volunteer')}
+                  onApplyCleaner={() => navigateView('cleaner_apply')}
                 />
               )}
               {safePortal === 'cleaner' && (
