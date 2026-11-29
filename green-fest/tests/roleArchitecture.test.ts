@@ -91,32 +91,24 @@ test('Scenario 4: Cleaner application starts pending with zero participant or cl
   assert.match(applyPageCode, /assignParticipantRole: false/);
 });
 
-test('Scenario 5 & 6: Cleaner-only Admin approval assigns [cleaner] ONLY with zero participant or admin escalation', () => {
+test('Scenario 5 & 6: Volunteer application approval grants Volunteer only, never Cleaner access', () => {
   const nextRoles = resolveVolunteerApprovalRoles([], 'approved');
-  assert.deepEqual(nextRoles, ['cleaner']);
+  assert.deepEqual(nextRoles, ['volunteer']);
+  assert.equal(nextRoles.includes('cleaner'), false);
+  assert.equal(nextRoles.includes('participant'), false);
 
-  const state = resolveEffectiveRoleState({
-    isSignedIn: true,
-    emailVerified: true,
-    roleDocRoles: nextRoles,
-    roleLoadError: null,
-    isBootstrappedSuperAdmin: false,
-    volunteerStatus: 'approved',
-  });
-  assert.deepEqual(state.rawRoles, ['cleaner']);
-  assert.deepEqual(state.effectiveRoles, ['participant', 'cleaner']);
-  assert.equal(state.highestPortal, 'cleaner');
-  assert.equal(state.primaryRole, 'cleaner');
-  assert.equal(state.isAdmin, false);
-  assert.equal(state.isSuperAdmin, false);
+  const cleanerServiceCode = readProjectFile('src/services/firestore/cleanerApplicationsService.ts');
+  assert.match(cleanerServiceCode, /roles: approvedRoles/);
+  assert.match(cleanerServiceCode, /'cleaner'/);
 });
 
-test('Scenario 7: Cleaner approval preserves an existing Participant role and blocks Admin auto-conversion', () => {
+test('Scenario 7: Volunteer approval preserves Participant, while Cleaner approval remains a separate role path', () => {
   const nextRoles = resolveVolunteerApprovalRoles(['participant'], 'approved');
-  assert.deepEqual(nextRoles, ['participant', 'cleaner']);
+  assert.deepEqual(nextRoles, ['participant', 'volunteer']);
 
   assert.throws(() => resolveVolunteerApprovalRoles(['admin'], 'approved'));
   assert.throws(() => resolveVolunteerApprovalRoles(['super_admin'], 'approved'));
+  assert.deepEqual(resolveVolunteerApprovalRoles(['cleaner'], 'approved'), ['cleaner']);
 
   const state = resolveEffectiveRoleState({
     isSignedIn: true,
@@ -126,9 +118,9 @@ test('Scenario 7: Cleaner approval preserves an existing Participant role and bl
     isBootstrappedSuperAdmin: false,
     volunteerStatus: 'approved',
   });
-  assert.deepEqual(state.effectiveRoles, ['participant', 'cleaner']);
-  assert.equal(state.highestPortal, 'cleaner');
-  assert.equal(state.primaryRole, 'cleaner');
+  assert.deepEqual(state.effectiveRoles, ['participant']);
+  assert.equal(state.highestPortal, 'participant');
+  assert.equal(state.primaryRole, 'participant');
   assert.equal(state.isAdmin, false);
 });
 
