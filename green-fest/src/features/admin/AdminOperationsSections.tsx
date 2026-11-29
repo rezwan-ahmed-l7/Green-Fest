@@ -2751,6 +2751,7 @@ export const AdminOperationsSections: React.FC<AdminOperationsSectionsProps> = (
           'এই দলটি আর্কাইভ করা হবে এবং সক্রিয় দলীয় র‍্যাংকিং থেকে লুকানো হবে।'
         )}
         confirmLabel={tr('Soft Delete Team', 'দল আর্কাইভ করুন')}
+        requiredPhrase="DELETE TEAM"
         busy={busy}
         onCancel={() => setDeleteTeamTarget(null)}
         onConfirm={async () => {
