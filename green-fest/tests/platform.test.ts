@@ -301,6 +301,9 @@ test('cleanDisplayText strips internal demo markers and normalizes legacy role s
   assert.equal(cleanDisplayText('Sample CSE Eco Team (Demo)'), 'CSE Eco Team');
   assert.equal(cleanDisplayText('Demonstration Plastic Drop [Sample]'), 'Plastic Drop');
   assert.equal(cleanDisplayText('BAUST Hall (Demo Coord)'), 'BAUST Hall');
+  assert.equal(cleanDisplayText('Nadia Karim (Demo Vol)'), 'Nadia Karim');
+  assert.equal(cleanDisplayText('Seeded Campus Cleaner [Sample]'), 'Campus Cleaner');
+  assert.equal(cleanDisplayText('Cleaner (Seed)'), 'Cleaner');
   assert.equal(cleanDisplayText('LIVE RECORD — ST-01'), 'ST-01');
   assert.equal(cleanDisplayText('Approved by Super Admin'), 'Approved by Admin');
   assert.equal(cleanDisplayText('Reviewed by Waste Manager'), 'Reviewed by Cleaner');
