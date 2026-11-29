@@ -50,7 +50,7 @@ export const PublicIssueReportPage: React.FC<PublicIssueReportPageProps> = ({
   const buildings = useMemo(() => campusBuildings.filter(b => b.active && b.zone_id === zoneId), [campusBuildings, zoneId]);
   const floors = useMemo(() => campusFloors.filter(f => f.active && f.zone_id === zoneId && (!buildingId || f.building_id === buildingId)), [campusFloors, zoneId, buildingId]);
   const areas = useMemo(() => campusAreas.filter(a => a.active && a.zone_id === zoneId && (!buildingId || !a.building_id || a.building_id === buildingId) && (!floorId || !a.floor_id || a.floor_id === floorId)), [campusAreas, zoneId, buildingId, floorId]);
-  const bins = useMemo(() => dustbins.filter(b => b.active && b.zone_id === zoneId && (!buildingId || !b.building_id || b.building_id === buildingId) && (!floorId || !b.floor_id || b.floor_id === floorId) && (!areaId || !b.area_id || b.area_id === areaId)), [dustbins, zoneId, buildingId, floorId, areaId]);
+  const bins = useMemo(() => dustbins.filter(b => b.active && b.zone_id === zoneId && (!buildingId || b.building_id === buildingId) && (!floorId || b.floor_id === floorId) && (!areaId || b.area_id === areaId)), [dustbins, zoneId, buildingId, floorId, areaId]);
 
   const resetLocation = () => { setBuildingId(''); setFloorId(''); setAreaId(''); setBinId(''); };
   const handleSubmit = async (event: React.FormEvent) => {
