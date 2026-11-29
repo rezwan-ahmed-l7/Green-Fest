@@ -709,13 +709,9 @@ export async function notifyAnnouncementAudience(params: {
       const roles = rolesMap.get(d.id) || [];
       const isStaff = roles.includes('admin') || roles.includes('super_admin');
       const isCleanerRole = roles.includes('cleaner');
-      const isLegacyVolunteerRole = roles.includes('volunteer') || roles.includes('waste_manager');
       const isPart = roles.includes('participant');
 
-      if (params.audience === 'staff' && !isStaff) return;
-      if (params.audience === 'cleaners' && !isCleanerRole) return;
-      if (params.audience === 'volunteers' && !isLegacyVolunteerRole && !isCleanerRole) return;
-      if (params.audience === 'participants' && !isPart) return;
+      if (params.audience === 'Cleaner' && !isCleanerRole) return;
 
       const portal: 'participant' | 'cleaner' | 'admin' | 'public' = isStaff
         ? 'admin'
