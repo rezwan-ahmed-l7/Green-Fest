@@ -42,7 +42,7 @@ The branch contains the current application implementation. Do not merge it or d
 - Admin selects the final Zone, optional Building, Floor and Area scope. Applicant preferences are display-only requests and are never copied as final assignment without Admin selection.
 - If an applicant already has a Volunteer role or an existing Volunteer profile, approval deliberately stops rather than overwriting or converting that legacy record. Audit and resolve the role migration separately; preserve its history.
 - Rejected applicants may edit and reapply. Approved or pending applicants cannot submit duplicate applications.
-- Volunteer registration remains separate at `/volunteer-apply`. Do not merge the two forms or roles.
+- Volunteer registration remains separate at `/volunteer-apply`. Admin approval grants the `volunteer` role only; it must never grant Cleaner access. Do not merge the two forms or roles. Only the Admin-reviewed `cleanerApplications/{uid}` workflow grants the `cleaner` role.
 
 ### Public Issue Reporting
 
@@ -67,6 +67,7 @@ The branch contains the current application implementation. Do not merge it or d
 - Cleaner assignments, schedules, daily tasks, attendance windows, attendance records, issue routing, maintenance/grounds tasks, waste collection logs, collection point transfers, notifications, analytics and audit logs.
 - Admin and Super Admin permissions remain distinct.
 - New Cleaner applicants receive only the Cleaner role. If an existing Participant applies and is approved, preserve the Participant role while adding Cleaner access. Existing Volunteer roles/profiles and privileged accounts are blocked from automatic conversion.
+- Volunteer application approval grants only the Volunteer role (and preserves an existing Participant role); it does not grant Cleaner access. Cleaner roster membership is determined by the `cleaner` role, not by the existence of a `volunteers` document alone.
 - Destructive actions must have an explicit confirmation step. Preserve history; use soft-delete only where the schema already supports it.
 
 ## Seven-zone data audit and demo dataset
@@ -89,6 +90,7 @@ Only after the live topology has been verified, prepare the requested presentati
 - Cleaner approval requires an explicit Admin-selected final Zone; the applicant's preferred Zone is displayed as a preference and is not silently used as the assignment.
 - Public report location cascading prevents selecting a Floor before a Building and filters open-area locations separately from building-specific locations.
 - Cleaner approval preserves an existing Participant role, while new applicants receive only Cleaner access; existing Volunteer and privileged accounts remain blocked from conversion.
+- Volunteer application approval is separate and now grants the Volunteer role rather than Cleaner access.
 - A post-commit audit-log failure no longer makes a successfully committed application decision appear to fail in the UI.
 - Root and mirrored Firestore rules were checked and are byte-for-byte identical. No live Firebase changes were made by this branch.
 
