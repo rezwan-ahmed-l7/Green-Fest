@@ -126,7 +126,7 @@ test('Scenario 7: Cleaner approval preserves an existing Participant role and bl
     isBootstrappedSuperAdmin: false,
     volunteerStatus: 'approved',
   });
-  assert.deepEqual(state.effectiveRoles, ['cleaner']);
+  assert.deepEqual(state.effectiveRoles, ['participant', 'cleaner']);
   assert.equal(state.highestPortal, 'cleaner');
   assert.equal(state.primaryRole, 'cleaner');
   assert.equal(state.isAdmin, false);
