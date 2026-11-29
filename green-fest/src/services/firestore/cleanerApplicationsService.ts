@@ -176,7 +176,7 @@ export async function reviewCleanerApplication(input: {
     if (currentRole?.roles?.some(role => role === 'admin' || role === 'super_admin')) {
       throw new Error('Privileged accounts cannot be converted through Cleaner onboarding.');
     }
-    if (currentRole?.roles?.some(role => role => role === 'volunteer' || role === 'waste_manager') || existingCleanerProfileSnap.exists()) {
+    if (currentRole?.roles?.some(role => role === 'volunteer' || role === 'waste_manager') || existingCleanerProfileSnap.exists()) {
       throw new Error('An existing Volunteer profile or role was found. Preserve it and complete a separate Admin-reviewed role migration before Cleaner approval.');
     }
     if (currentRole?.roles?.includes('cleaner')) {
