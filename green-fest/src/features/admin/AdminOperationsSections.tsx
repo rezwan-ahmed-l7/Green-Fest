@@ -2184,7 +2184,7 @@ export const AdminOperationsSections: React.FC<AdminOperationsSectionsProps> = (
                             setEditAnnId(a.id);
                             setAnnTitle(a.title);
                             setAnnContent(a.content);
-                            setAnnAudience(a.audience);
+                            setAnnAudience(['cleaner', 'cleaners'].includes(String(a.audience).toLowerCase()) ? 'Cleaner' : 'General');
                             setAnnStatus(a.status);
                           }}
                           className="text-xs text-emerald-700 dark:text-emerald-400 hover:underline"
