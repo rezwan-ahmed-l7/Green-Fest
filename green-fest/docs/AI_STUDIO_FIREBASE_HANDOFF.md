@@ -58,8 +58,9 @@ The branch contains the current application implementation. Do not merge it or d
 ### Announcements
 
 - Allowed audience values are exactly `General` and `Cleaner`.
-- `General` reaches all active campus users.
-- `Cleaner` reaches only accounts whose role includes `cleaner`.
+- `General` reaches all active campus users and is the only audience readable by public/Participant clients.
+- `Cleaner` reaches only accounts whose role includes `cleaner`; Cleaner-only announcements must not be readable by public or Participant clients.
+- Audit existing announcement documents for legacy audience values and map them to `General` or `Cleaner` only after confirming the intended recipients. Do not silently discard announcements.
 - Do not create new audience values such as participants, volunteers, staff, all, or cleaners.
 
 ### Existing operations to verify
