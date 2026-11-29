@@ -202,7 +202,7 @@ export const AdminOperationsSections: React.FC<AdminOperationsSectionsProps> = (
   const [editAnnId, setEditAnnId] = useState<string | undefined>(undefined);
   const [annTitle, setAnnTitle] = useState('');
   const [annContent, setAnnContent] = useState('');
-  const [annAudience, setAnnAudience] = useState<AnnouncementAudience>('all');
+  const [annAudience, setAnnAudience] = useState<AnnouncementAudience>('General');
   const [annStatus, setAnnStatus] = useState<AnnouncementStatus>('published');
   const [ticketFilter, setTicketFilter] = useState<string>('all');
   const [incidentFilter, setIncidentFilter] = useState<string>('all');
@@ -2090,7 +2090,7 @@ export const AdminOperationsSections: React.FC<AdminOperationsSectionsProps> = (
                     setEditAnnId(undefined);
                     setAnnTitle('');
                     setAnnContent('');
-                    setAnnAudience('all');
+                    setAnnAudience('General');
                     setAnnStatus('published');
                     onSuccess(
                       editAnnId
@@ -2132,10 +2132,8 @@ export const AdminOperationsSections: React.FC<AdminOperationsSectionsProps> = (
                     onChange={(e) => setAnnAudience(e.target.value as AnnouncementAudience)}
                     className="px-3 py-2 text-sm rounded-xl neo-inset"
                   >
-                    <option value="all">{tr('All Audience', 'সর্বসাধারণ')}</option>
-                    <option value="participants">{tr('Participants', 'অংশগ্রহণকারী')}</option>
-                    <option value="volunteers">{tr('Volunteers', 'স্বেচ্ছাসেবক')}</option>
-                    <option value="staff">{tr('Staff', 'স্টাফ')}</option>
+                    <option value="General">{tr('General — All Campus Users', 'সাধারণ — সকল ক্যাম্পাস ব্যবহারকারী')}</option>
+                    <option value="Cleaner">{tr('Cleaner Only', 'শুধুমাত্র ক্লিনার')}</option>
                   </select>
                   <select
                     value={annStatus}
