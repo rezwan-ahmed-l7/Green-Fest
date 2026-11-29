@@ -41,3 +41,11 @@ After connecting the existing named database in AI Studio, verify these scenario
 - English/Bangla switching, loading states, error states and responsive layouts work across public and authenticated routes.
 
 Do not use production owner accounts for destructive test scenarios. Do not reset or reseed the existing database to make tests pass.
+
+## Added regression coverage
+
+- Cleaner application Firestore rules: applicant-only reads, pending-only self-submission, Admin-only review, no delete.
+- Public issue report rules: identified unauthenticated create, private read/list, no public update/delete.
+- Public campus location hierarchy read rules for Zones, Buildings, Floors, Areas and Dustbins.
+- Announcement audience validation: exactly `General` and `Cleaner`.
+- Campus hierarchy unit tests use synthetic fixtures and do not encode or generate a replacement BAUST zone topology.
