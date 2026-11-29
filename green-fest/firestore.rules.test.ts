@@ -357,3 +357,8 @@ test('Announcement audience is restricted to exactly General and Cleaner', () =>
   assert.match(rulesText, /data\.audience in \['General', 'Cleaner'\]/);
   assert.doesNotMatch(rulesText, /data\.audience in \['all', 'participants', 'cleaners', 'volunteers', 'staff'\]/);
 });
+
+
+test('Cleaner-only announcements are not readable by public or Participant clients', () => {
+  assert.match(rulesText, /match \/announcements\/\{announcementId\}[\s\S]*?existing\(\)\.audience == 'General'[\s\S]*?isCleaner\(\)[\s\S]*?existing\(\)\.audience in \['General', 'Cleaner'\]/);
+});
