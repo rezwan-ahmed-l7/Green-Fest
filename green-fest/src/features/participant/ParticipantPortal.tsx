@@ -221,7 +221,7 @@ export const ParticipantPortal: React.FC<{
     }
   };
 
-  const handleApplyCleaner = async (e: React.FormEvent) => {
+  const handleApplyVolunteer = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!profile) return;
     setBusy(true);
@@ -603,15 +603,6 @@ export const ParticipantPortal: React.FC<{
                 </p>
                 {volApplication.rejection_reason && (
                   <p className="text-amber-700 dark:text-amber-300">{volApplication.rejection_reason}</p>
-                )}
-                {volApplication.volunteer_status === 'rejected' && onApplyCleaner && (
-                  <button
-                    type="button"
-                    onClick={onApplyCleaner}
-                    className="px-4 py-2 font-semibold rounded-xl bg-emerald-800 text-white hover:bg-emerald-900"
-                  >
-                    {tr('Reapply as Volunteer', 'স্বেচ্ছাসেবক হিসেবে পুনরায় আবেদন')}
-                  </button>
                 )}
               </div>
             ) : (
