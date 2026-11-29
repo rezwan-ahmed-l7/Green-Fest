@@ -529,6 +529,11 @@ export async function applyAsVolunteer(
     await auth.authStateReady().catch(() => {});
   }
   await user.getIdToken(true).catch(() => {});
+  const roleSnap = await getDoc(doc(db, 'userRoles', user.uid));
+  const currentRoles = (roleSnap.data()?.roles || []) as UserRoleName[];
+  if (currentRoles.includes('cleaner')) {
+    throw new Error('Cleaner accounts use the separate Cleaner workflow and cannot submit a Volunteer application.');
+  }
 
   const ref = doc(db, 'volunteers', user.uid);
   const userRef = doc(db, 'users', user.uid);
