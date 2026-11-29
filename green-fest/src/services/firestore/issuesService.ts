@@ -114,6 +114,9 @@ export async function submitIssueReport(input: {
   issue_type: IssueReportType;
   description: string;
   reporter_name?: string;
+  reporter_id?: string;
+  reporter_type?: 'student' | 'teacher' | 'staff';
+  reporter_contact?: string;
   is_anonymous?: boolean;
   assignments?: CleanerAssignment[];
   floors?: CampusFloor[];
@@ -130,7 +133,13 @@ export async function submitIssueReport(input: {
   const nowIso = new Date().toISOString();
 
   if (!user) {
-    // Public anonymous submission path (strictly enforced by systemSettings/campus in Firestore Rules)
+    // Public issue reports collect a named campus contact but do not require authentication.
+    const reporterName = sanitizeText(input.reporter_name || '', 100);
+    const reporterId = sanitizeText(input.reporter_id || '', 40);
+    const reporterContact = sanitizeText(input.reporter_contact || '', 120);
+    if (reporterName.length < 2 || reporterId.length < 2 || reporterContact.length < 6 || !input.reporter_type) {
+      throw new Error('Reporter name, institutional ID, category and a valid contact are required.');
+    }
     try {
       await setDoc(doc(db, 'issueReports', reportId), {
         zone_id: input.zone_id,
@@ -142,22 +151,23 @@ export async function submitIssueReport(input: {
         issue_type: input.issue_type,
         description: cleanDescription,
         reporter_uid: null,
-        reporter_name: 'Anonymous Campus Visitor',
-        is_anonymous: true,
+        reporter_name: reporterName,
+        reporter_id: reporterId,
+        reporter_type: input.reporter_type,
+        reporter_contact: reporterContact,
+        is_anonymous: false,
         priority: 'medium',
         status: 'open',
         assigned_cleaner_uids: [],
         unassigned_for_admin: true,
-        action_history: [
-          {
-            action: 'reported_anonymous',
-            actor_uid: 'anonymous',
-            actor_name: 'Anonymous Visitor',
-            status_after: 'open',
-            note: cleanDescription.slice(0, 140),
-            timestamp_iso: nowIso,
-          },
-        ],
+        action_history: [{
+          action: 'reported_public',
+          actor_uid: 'public',
+          actor_name: reporterName,
+          status_after: 'open',
+          note: cleanDescription.slice(0, 140),
+          timestamp_iso: nowIso,
+        }],
         is_deleted: false,
         created_at: serverTimestamp(),
         updated_at: serverTimestamp(),
