@@ -52,3 +52,12 @@ A user can hold multiple explicitly granted roles, but role selection in the UI 
 The browser is an untrusted client. UI checks improve usability but do not replace Security Rules. Any calculation, approval, role grant, assignment or destructive operation must be protected by rules and validated against the existing document state. This Spark-tier architecture avoids server-only Firebase products, so the rule set is especially important.
 
 All live data is preserved during code maintenance. Demo data must be explicitly marked internally and must never be confused with real account or operational records.
+
+## Current onboarding and reporting routes
+
+- `/volunteer-apply`: separate Volunteer application.
+- `/cleaner-apply`: separate Google-authenticated Cleaner application; submission grants no operational role.
+- `/report-issue`: public no-login report form with reporter identity and cascading live campus location selectors.
+- Admin's Cleaner tab includes a separate Cleaner application review queue. Approval assigns a final existing Zone and provisions the Cleaner operational profile.
+- Public guide and Participant portal read active schedules and waste categories from Firestore; they do not substitute hard-coded campus seed records when live configuration is absent.
+- Assignment coverage is generated from the live Zones collection. Hard-coded five-zone seed topology and proposed assignment slots have been removed from production code.
