@@ -1,9 +1,10 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AlertCircle, ArrowRight, CheckCircle2, Clock, Recycle } from 'lucide-react';
 import { getCampusWasteCategoryLabel } from '../constants/i18n';
 import { useAuth } from '../context/AuthContext';
 import { useThemeLanguage } from '../context/ThemeLanguageContext';
-import { BAUST_INITIAL_SCHEDULES, BAUST_INITIAL_WASTE_CATEGORIES } from '../utils/campusOps';
+import { subscribeCleaningSchedules } from '../services/firestore/schedulesAndTasksService';
+import { CleaningSchedule } from '../types/models';
 import { PublicLayout, PublicNavTarget } from '../components/layout/PublicLayout';
 
 interface GuidePageProps {
@@ -20,15 +21,13 @@ export const GuidePage: React.FC<GuidePageProps> = ({
   onEnterPortal,
 }) => {
   const { user, campusWasteCategories } = useAuth();
+  const [schedules, setSchedules] = useState<CleaningSchedule[]>([]);
+
+  useEffect(() => subscribeCleaningSchedules(setSchedules), []);
   const { language, t } = useThemeLanguage();
 
   const streams = useMemo(() => {
-    if (campusWasteCategories.length > 0) {
-      return [...campusWasteCategories]
-        .filter((c) => c.active)
-        .sort((a, b) => a.sort_order - b.sort_order);
-    }
-    return [];
+    return [...campusWasteCategories].filter((c) => c.active).sort((a, b) => a.sort_order - b.sort_order);
   }, [campusWasteCategories]);
 
 
@@ -121,7 +120,8 @@ export const GuidePage: React.FC<GuidePageProps> = ({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {BAUST_INITIAL_SCHEDULES.map((sch) => (
+            {schedules.filter((schedule) => schedule.active).length === 0 && <p className="text-xs text-slate-500">{language === 'bn' ? 'এখনো কোনো সক্রিয় পরিচ্ছন্নতা সময়সূচি প্রকাশ করা হয়নি।' : 'No active cleaning schedules have been published yet.'}</p>}
+            {schedules.filter((schedule) => schedule.active).map((sch) => (
               <div key={sch.code} className="neo-card rounded-2xl p-4 space-y-2 text-xs">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-bold text-sm text-slate-900 dark:text-slate-100 inline-flex items-center gap-1.5">
