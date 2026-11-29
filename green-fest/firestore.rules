@@ -37,8 +37,8 @@ service cloud.firestore {
 
     function isBootstrappedSuperAdmin() {
       return isEmailVerified() && request.auth.token.email in [
-        'rezwanahmedtorabee@gmail.com',
-        'www.gamingstsr1000@gmail.com'
+        'rezwanahmedtorabee.s7@gmail.com',
+        'www.golamfarooktorabee369@gmail.com'
       ];
     }
 

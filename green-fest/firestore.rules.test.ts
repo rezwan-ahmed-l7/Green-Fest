@@ -260,7 +260,7 @@ test('BAUST Campus Operations collections define rules with safe list queries, a
 
   assert.match(
     rulesText,
-    /function isBootstrappedSuperAdmin\(\) \{[\s\S]*?'rezwanahmedtorabee@gmail\.com'[\s\S]*?'www\.gamingstsr1000@gmail\.com'/
+    /function isBootstrappedSuperAdmin\(\) \{[\s\S]*?'rezwanahmedtorabee\.s7@gmail\.com'[\s\S]*?'www\.golamfarooktorabee369@gmail\.com'/
   );
 
   const baustCollections = [
