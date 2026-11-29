@@ -68,7 +68,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     return BAUST_INITIAL_WASTE_CATEGORIES;
   }, [campusWasteCategories]);
 
-  const allowAnonymous = Boolean(campusSettings?.allow_anonymous_issue_reports);
+  const allowAnonymous = true;
 
   const directoryCards: Array<{
     route: PublicNavTarget;
