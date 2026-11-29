@@ -415,7 +415,7 @@ export const SuperAdminControlCenter: React.FC<SuperAdminControlCenterProps> = (
             className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl neo-btn-secondary"
           >
             <Sliders className="w-3.5 h-3.5" />
-            {tr('System & Demo Controls', 'সিস্টেম ও ডেমো নিয়ন্ত্রণ')}
+            {tr('System Controls', 'সিস্টেম নিয়ন্ত্রণ')}
           </button>
           <button
             type="button"
@@ -576,11 +576,6 @@ export const SuperAdminControlCenter: React.FC<SuperAdminControlCenterProps> = (
                           {isSelf && (
                             <span className="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                               {tr('You', 'আপনি')}
-                            </span>
-                          )}
-                          {u.is_demo_seed && (
-                            <span className="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-                              Demo
                             </span>
                           )}
                         </div>
