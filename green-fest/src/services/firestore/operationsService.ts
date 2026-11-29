@@ -159,6 +159,7 @@ export function subscribeAnnouncements(
         collection(db, path),
         where('status', '==', 'published'),
         where('is_deleted', '==', false),
+        where('audience', '==', 'General'),
         orderBy('published_at', 'desc'),
         limit(40)
       )
@@ -167,6 +168,22 @@ export function subscribeAnnouncements(
     q,
     (snap) => onData(snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Announcement)),
     (err) => handleFirestoreError(err, OperationType.LIST, path)
+  );
+}
+
+export function subscribeCleanerAnnouncements(onData: (items: Announcement[]) => void): Unsubscribe {
+  const q = query(
+    collection(db, 'announcements'),
+    where('status', '==', 'published'),
+    where('is_deleted', '==', false),
+    where('audience', 'in', ['General', 'Cleaner']),
+    orderBy('published_at', 'desc'),
+    limit(40)
+  );
+  return onSnapshot(
+    q,
+    snap => onData(snap.docs.map(d => ({ id: d.id, ...d.data() }) as Announcement)),
+    err => handleFirestoreError(err, OperationType.LIST, 'announcements')
   );
 }
 
