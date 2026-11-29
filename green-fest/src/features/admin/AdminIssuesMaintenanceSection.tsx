@@ -231,7 +231,7 @@ export const AdminIssuesMaintenanceSection: React.FC<AdminIssuesMaintenanceSecti
                 className="px-3 py-1.5 text-xs rounded-xl neo-inset"
               >
                 <option value="all">{tr('All Statuses', 'সকল অবস্থা')}</option>
-                <option value="open">Open</option>
+                <option value="open">Pending</option>
                 <option value="assigned">Assigned</option>
                 <option value="in_progress">In Progress</option>
                 <option value="resolved">Resolved</option>
@@ -290,7 +290,7 @@ export const AdminIssuesMaintenanceSection: React.FC<AdminIssuesMaintenanceSecti
                         </p>
                       </div>
                       <div className="flex flex-col items-end gap-1">
-                        <StatusLabel status={iss.status} />
+                        <StatusLabel status={iss.status === 'open' ? 'pending' : iss.status} />
                         <span className="text-[11px] font-mono uppercase text-slate-500">{iss.priority}</span>
                       </div>
                     </div>
