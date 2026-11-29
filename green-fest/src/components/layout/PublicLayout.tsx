@@ -34,7 +34,7 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({
   const { theme, toggleTheme, language, setLanguage, t } = useThemeLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const allowAnonymousReports = Boolean(campusSettings?.allow_anonymous_issue_reports);
+  const allowAnonymousReports = true;
 
   const navItems: Array<{ id: PublicNavTarget; label: string }> = [
     { id: 'landing', label: t('home') },
