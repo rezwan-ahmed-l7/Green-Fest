@@ -439,7 +439,7 @@ export const ParticipantPortal: React.FC<{
                         {iss.bin_code ? ` · Bin ${iss.bin_code}` : ''}
                       </p>
                     </div>
-                    <StatusLabel status={iss.status} />
+                    <StatusLabel status={iss.status === 'open' ? 'pending' : iss.status} />
                   </div>
                   <button
                     type="button"
