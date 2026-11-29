@@ -124,10 +124,11 @@ export async function submitIssueReport(input: {
   zones?: CampusZone[];
 }): Promise<string> {
   const user = auth.currentUser;
-  const cleanDescription = sanitizeMultilineText(input.description, 600);
-  if (cleanDescription.length < 5) {
-    throw new Error('Please describe the issue using at least 5 characters.');
+  const submittedDescription = sanitizeMultilineText(input.description, 600);
+  if (submittedDescription.length > 0 && submittedDescription.length < 5) {
+    throw new Error('If supplied, the issue description must contain at least 5 characters.');
   }
+  const cleanDescription = submittedDescription || 'No additional description provided.';
 
   const reportId = generateSafeDocId('iss');
   const nowIso = new Date().toISOString();
