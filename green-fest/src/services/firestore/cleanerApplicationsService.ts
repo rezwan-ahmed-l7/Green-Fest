@@ -86,6 +86,9 @@ export async function reviewCleanerApplication(input: {
   applicationId: string;
   decision: Exclude<CleanerApplicationStatus, 'pending'>;
   assignedZoneId?: string;
+  assignedBuildingId?: string;
+  assignedFloorIds?: string[];
+  assignedAreaIds?: string[];
   rejectionReason?: string;
 }): Promise<void> {
   const actor = auth.currentUser;
@@ -107,6 +110,29 @@ export async function reviewCleanerApplication(input: {
   if (input.decision === 'approved') {
     const zoneId = sanitizeText(input.assignedZoneId || '', 128);
     if (!zoneId) throw new Error('Select the final campus zone before approving.');
+    const buildingId = sanitizeText(input.assignedBuildingId || '', 128);
+    const floorIds = (input.assignedFloorIds || []).slice(0, 20);
+    const areaIds = (input.assignedAreaIds || []).slice(0, 20);
+    if (buildingId) {
+      const buildingSnap = await getDoc(doc(db, 'buildings', buildingId));
+      if (!buildingSnap.exists() || buildingSnap.data().zone_id !== zoneId) {
+        throw new Error('The selected building does not belong to the final assigned Zone.');
+      }
+    }
+    for (const floorId of floorIds) {
+      const floorSnap = await getDoc(doc(db, 'floors', floorId));
+      if (!floorSnap.exists() || floorSnap.data().zone_id !== zoneId ||
+          (buildingId && floorSnap.data().building_id !== buildingId)) {
+        throw new Error('A selected floor does not belong to the final assigned location.');
+      }
+    }
+    for (const areaId of areaIds) {
+      const areaSnap = await getDoc(doc(db, 'areas', areaId));
+      if (!areaSnap.exists() || areaSnap.data().zone_id !== zoneId ||
+          (buildingId && areaSnap.data().building_id && areaSnap.data().building_id !== buildingId)) {
+        throw new Error('A selected area does not belong to the final assigned location.');
+      }
+    }
     const assignmentId = generateSafeDocId('ca');
     batch.set(roleRef, {
       uid: app.applicant_uid,
@@ -141,9 +167,9 @@ export async function reviewCleanerApplication(input: {
       cleaner_uid: app.applicant_uid,
       cleaner_name_snapshot: app.full_name,
       zone_id: zoneId,
-      building_id: zoneId === app.preferred_zone_id ? app.preferred_building_id || null : null,
-      floor_ids: [],
-      area_ids: zoneId === app.preferred_zone_id ? app.preferred_area_ids || [] : [],
+      building_id: buildingId || null,
+      floor_ids: floorIds,
+      area_ids: areaIds,
       assignment_type: 'primary_zone',
       collection_verification_duty: false,
       active: true,
