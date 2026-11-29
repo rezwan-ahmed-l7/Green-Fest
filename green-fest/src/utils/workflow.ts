@@ -361,7 +361,8 @@ export function primaryRoleToRolesArray(
     case 'admin':
       return ['admin'];
     case 'cleaner':
-      return [...(existingRoles.includes('participant') ? ['participant' as const] : []), 'cleaner'];
+      if (existingRoles.includes('cleaner')) return existingRoles;
+    return [...(existingRoles.includes('participant') ? ['participant' as const] : []), 'volunteer'];
     case 'participant':
       return ['participant'];
     case 'unassigned':
@@ -380,7 +381,7 @@ export function resolveVolunteerApprovalRoles(
       existingRoles.includes('super_admin')
     ) {
       throw new Error(
-        'Accounts holding Admin privileges cannot be automatically converted into Cleaner via application approval.'
+        'Accounts holding Admin privileges cannot be automatically converted through Volunteer application approval.'
       );
     }
     return ['cleaner'];
