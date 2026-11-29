@@ -82,8 +82,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       title: language === 'bn' ? 'ক্যাম্পাস জোন, তলা ও ডাস্টবিন' : 'Campus Zones, Floors & Dustbins',
       description:
         language === 'bn'
-          ? '৫টি ক্যাম্পাস জোন, একাডেমিক ভবনের ৬টি তলা (GF–F5) এবং ডাস্টবিনসমূহের অবস্থান দেখুন।'
-          : 'Browse the 5 BAUST zones, Academic Building floors (GF–F5), and active dustbin coverage.',
+          ? `বিদ্যমান ${liveMetrics.zonesCount}টি ক্যাম্পাস জোন, ${liveMetrics.buildingsCount}টি ভবন, ${liveMetrics.floorsCount}টি তলা ও ${liveMetrics.totalBinsCount}টি ডাস্টবিনের অবস্থান দেখুন।`
+          : `Browse all ${liveMetrics.zonesCount} existing campus zones, ${liveMetrics.buildingsCount} buildings, ${liveMetrics.floorsCount} floors, and ${liveMetrics.totalBinsCount} dustbins.`,
       cta: language === 'bn' ? 'জোন ও মানচিত্র দেখুন' : 'Explore Campus Zones',
       icon: MapPin,
     },
