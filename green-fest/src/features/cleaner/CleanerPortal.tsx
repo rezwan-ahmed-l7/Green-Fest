@@ -1088,7 +1088,7 @@ export const CleanerPortal: React.FC<{
           <div className="neo-card rounded-2xl p-5 space-y-3">
             <h3 className="text-sm font-bold">{tr('Campus Announcements', 'ক্যাম্পাস ঘোষণা')}</h3>
             {announcements
-              .filter((a) => ['all', 'cleaners', 'volunteers'].includes(a.audience))
+              .filter((a) => ['General', 'Cleaner'].includes(a.audience))
               .map((a) => (
                 <div key={a.id} className="neo-inset rounded-xl p-3 text-xs space-y-1">
                   <p className="font-bold">{cleanDisplayText(a.title)}</p>
