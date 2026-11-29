@@ -12,7 +12,7 @@ import {
   where,
   writeBatch,
 } from 'firebase/firestore';
-import { generateSafeDocId, sanitizeMultilineText, sanitizeText } from '../../schemas/validation';
+import { generateSafeDocId, isValidFirestoreId, sanitizeMultilineText, sanitizeText } from '../../schemas/validation';
 import {
   CampusArea,
   CampusFloor,
@@ -124,6 +124,10 @@ export async function submitIssueReport(input: {
   zones?: CampusZone[];
 }): Promise<string> {
   const user = auth.currentUser;
+  const selectedLocationIds = [input.zone_id, input.building_id, input.floor_id, input.area_id, input.bin_id].filter((value): value is string => Boolean(value));
+  if (!isValidFirestoreId(input.zone_id) || selectedLocationIds.some(id => !isValidFirestoreId(id))) {
+    throw new Error('Select valid campus location options from the directory.');
+  }
   const submittedDescription = sanitizeMultilineText(input.description, 600);
   if (submittedDescription.length > 0 && submittedDescription.length < 5) {
     throw new Error('If supplied, the issue description must contain at least 5 characters.');
@@ -138,7 +142,10 @@ export async function submitIssueReport(input: {
     const reporterName = sanitizeText(input.reporter_name || '', 100);
     const reporterId = sanitizeText(input.reporter_id || '', 40);
     const reporterContact = sanitizeText(input.reporter_contact || '', 120);
-    if (reporterName.length < 2 || reporterId.length < 2 || reporterContact.length < 6 || !input.reporter_type) {
+    if (!['student', 'teacher', 'staff'].includes(input.reporter_type || '')) {
+      throw new Error('Select Student, Teacher or Staff as the reporter category.');
+    }
+    if (reporterName.length < 2 || reporterId.length < 2 || reporterContact.length < 6) {
       throw new Error('Reporter name, institutional ID, category and a valid contact are required.');
     }
     try {
