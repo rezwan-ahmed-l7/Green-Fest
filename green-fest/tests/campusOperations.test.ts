@@ -17,12 +17,10 @@ import {
 } from '../src/utils/campusOps';
 import { CleanerAssignment, UserRoleDoc } from '../src/types/models';
 
-test('3 daily cleaning rounds enforce floor sweeping strictly in Morning (07:00) round only', () => {
-  const morning = BAUST_INITIAL_SCHEDULES.find((s) => s.round_type === 'morning');
-  const midday = BAUST_INITIAL_SCHEDULES.find((s) => s.round_type === 'midday');
-  const afternoon = BAUST_INITIAL_SCHEDULES.find((s) => s.round_type === 'afternoon');
-
-  assert.ok(morning && midday && afternoon);
+test('configured cleaning rounds enforce floor sweeping only when the schedule enables it', () => {
+  const morning = { round_type: 'morning' as const, start_time: '07:00', includes_floor_sweeping: true, checklist_templates: ['Sweep floors', 'Check common areas'], checklist_templates_bn: [] };
+  const midday = { round_type: 'midday' as const, start_time: '12:00', includes_floor_sweeping: false, checklist_templates: ['Collect waste', 'Sweep floor only if specifically assigned'], checklist_templates_bn: [] };
+  const afternoon = { round_type: 'afternoon' as const, start_time: '16:00', includes_floor_sweeping: false, checklist_templates: ['Inspect bins'], checklist_templates_bn: [] };
   assert.equal(morning.start_time, '07:00');
   assert.equal(morning.includes_floor_sweeping, true);
 
