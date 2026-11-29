@@ -56,6 +56,8 @@ test('Public issue report form is unauthenticated, cascading, and supports open 
   assert.match(rules, /!isSignedIn\(\)[\s\S]*?incoming\(\)\.reporter_type in \['student', 'teacher', 'staff'\]/);
   assert.match(rules, /match \/issueReports\/\{reportId\}/);
   assert.match(rules, /allow delete: if false/);
+  assert.match(rules, /incoming\(\)\.keys\(\)\.hasOnly\(\[[\s\S]*?'action_history'[\s\S]*?incoming\(\)\.action_history\.size\(\) == 1/);
+  assert.match(rules, /incoming\(\)\.action_history\[0\]\.action == 'reported_public'/);
 });
 
 test('Public reports are not publicly readable and root/mirror rules stay identical', () => {
