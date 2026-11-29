@@ -13,7 +13,7 @@
 
 ## Branch to import
 
-`feat/complete-campus-operations-workflows`
+`fix/greenfest-complete-workflow-audit`
 
 The branch contains the current application implementation. Do not merge it or deploy Hosting as part of this task. The current work is code + rules; live Firebase data has not been modified by the branch work.
 
@@ -48,7 +48,7 @@ The branch contains the current application implementation. Do not merge it or d
 
 - Public route: `/report-issue`; no account or login is required.
 - Reporter fields: name, Student/Teacher/Staff type, institutional ID, phone/email.
-- Location selection: Zone → Building → Floor → Area → Dustbin.
+- Location selection: Zone → Building → Floor → Area → Dustbin. Floors are selectable only after a Building is selected; open-area locations remain selectable without a Building, and Dustbin is optional.
 - All options must come from the existing public-readable campus hierarchy in Firestore.
 - Dustbin is optional; open areas and locations without a dustbin must remain reportable.
 - Public create only. Anonymous visitors must not read, list, update, or delete reports or private user data.
@@ -66,7 +66,7 @@ The branch contains the current application implementation. Do not merge it or d
 
 - Cleaner assignments, schedules, daily tasks, attendance windows, attendance records, issue routing, maintenance/grounds tasks, waste collection logs, collection point transfers, notifications, analytics and audit logs.
 - Admin and Super Admin permissions remain distinct.
-- Participant, Volunteer, Cleaner, Admin and Super Admin roles must not be silently combined. Cleaner approval grants the Cleaner role only; it must not leave the applicant with Participant/Volunteer access.
+- New Cleaner applicants receive only the Cleaner role. If an existing Participant applies and is approved, preserve the Participant role while adding Cleaner access. Existing Volunteer roles/profiles and privileged accounts are blocked from automatic conversion.
 - Destructive actions must have an explicit confirmation step. Preserve history; use soft-delete only where the schema already supports it.
 
 ## Seven-zone data audit and demo dataset
@@ -82,6 +82,15 @@ Only after the live topology has been verified, prepare the requested presentati
 - Announcements for both `General` and `Cleaner`.
 - Never seed demo users as real Firebase Authentication users unless the app's existing demo convention explicitly requires it. Prefer internal, non-auth demo profile records with no login capability.
 - Do not overwrite existing records. Use unique deterministic demo IDs and verify each target path is absent before creation.
+
+## Branch code changes completed in this audit branch
+
+- Added this branch to the GitHub Actions CI push trigger.
+- Cleaner approval requires an explicit Admin-selected final Zone; the applicant's preferred Zone is displayed as a preference and is not silently used as the assignment.
+- Public report location cascading prevents selecting a Floor before a Building and filters open-area locations separately from building-specific locations.
+- Cleaner approval preserves an existing Participant role, while new applicants receive only Cleaner access; existing Volunteer and privileged accounts remain blocked from conversion.
+- A post-commit audit-log failure no longer makes a successfully committed application decision appear to fail in the UI.
+- Root and mirrored Firestore rules were checked and are byte-for-byte identical. No live Firebase changes were made by this branch.
 
 ## Required validation before deployment
 
