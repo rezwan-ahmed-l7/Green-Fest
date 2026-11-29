@@ -140,7 +140,7 @@ export const AdminAnalyticsAuditSettingsSection: React.FC<AdminAnalyticsAuditSet
   // Announcements
   const [annTitle, setAnnTitle] = useState('');
   const [annContent, setAnnContent] = useState('');
-  const [annAudience, setAnnAudience] = useState<AnnouncementAudience>('all');
+  const [annAudience, setAnnAudience] = useState<AnnouncementAudience>('General');
 
   // Audit Log Filter
   const [auditSearch, setAuditSearch] = useState('');
@@ -574,11 +574,9 @@ export const AdminAnalyticsAuditSettingsSection: React.FC<AdminAnalyticsAuditSet
                 onChange={(e) => setAnnAudience(e.target.value as AnnouncementAudience)}
                 className="w-full px-3 py-2 text-xs rounded-xl neo-inset"
               >
-                <option value="all">{tr('All Campus Users', 'সকল ব্যবহারকারী')}</option>
-                <option value="cleaners">{tr('Cleaners Only', 'শুধুমাত্র পরিচ্ছন্নতাকর্মী')}</option>
-                <option value="participants">{tr('Participants Only', 'শুধুমাত্র অংশগ্রহণকারী')}</option>
-                <option value="staff">{tr('Admin Staff Only', 'শুধুমাত্র অ্যাডমিন')}</option>
-              </select>
+                <option value="General">{tr('General — All Campus Users', 'সাধারণ — সকল ক্যাম্পাস ব্যবহারকারী')}</option>
+                <option value="Cleaner">{tr('Cleaner Only', 'শুধুমাত্র ক্লিনার')}</option>
+                              </select>
               <textarea
                 rows={3}
                 required
