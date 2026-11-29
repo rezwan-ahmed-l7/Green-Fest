@@ -450,10 +450,10 @@ export const VolunteerApplyPage: React.FC<VolunteerApplyPageProps> = ({
                   </div>
                   <button
                     type="button"
-                    onClick={onSuccess}
+                    onClick={hasRole('participant') ? onSuccess : onBackHome}
                     className="w-full py-2.5 px-4 text-sm font-semibold rounded-xl bg-emerald-800 text-white hover:bg-emerald-900 transition-colors"
                   >
-                    {t('openPortalDashboard')}
+                    {hasRole('participant') ? t('continueParticipantWhileWaiting') : (language === 'bn' ? 'ক্যাম্পাসে ফিরে যান' : 'Back to campus')}
                   </button>
                 </div>
               )}
