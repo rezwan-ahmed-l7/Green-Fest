@@ -1,22 +1,25 @@
-import { useCallback, useEffect, useState } from 'react';
-import { CompleteRegistrationView } from './components/auth/CompleteRegistrationView';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
-import { DashboardLayout, PortalId } from './components/layout/DashboardLayout';
-import { PublicNavTarget } from './components/layout/PublicLayout';
+import { DashboardLayout } from './components/layout/DashboardLayout';
+import type { PortalId } from './components/layout/DashboardLayout';
+import type { PublicNavTarget } from './components/layout/PublicLayout';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeLanguageProvider, useThemeLanguage } from './context/ThemeLanguageContext';
-import { ADMIN_UNIFIED_TABS, UnifiedAdminPortal } from './features/admin/UnifiedAdminPortal';
-import { CLEANER_TABS, CleanerPortal } from './features/cleaner/CleanerPortal';
-import { PARTICIPANT_TABS, ParticipantPortal } from './features/participant/ParticipantPortal';
-import { AnnouncementsPage } from './pages/AnnouncementsPage';
-import { AuthPage } from './pages/AuthPage';
-import { GuidePage } from './pages/GuidePage';
-import { CleanerApplyPage } from './pages/CleanerApplyPage';
-import { LandingPage } from './pages/LandingPage';
-import { PublicIssueReportPage } from './pages/PublicIssueReportPage';
-import { StationsPage } from './pages/StationsPage';
-import { VolunteerApplyPage } from './pages/VolunteerApplyPage';
+import { ADMIN_UNIFIED_TABS, CLEANER_TABS, PARTICIPANT_TABS } from './constants/portalTabs';
 import { logoutUser } from './services/auth/authService';
+
+const CompleteRegistrationView = lazy(() => import('./components/auth/CompleteRegistrationView').then(m => ({ default: m.CompleteRegistrationView })));
+const UnifiedAdminPortal = lazy(() => import('./features/admin/UnifiedAdminPortal').then(m => ({ default: m.UnifiedAdminPortal })));
+const CleanerPortal = lazy(() => import('./features/cleaner/CleanerPortal').then(m => ({ default: m.CleanerPortal })));
+const ParticipantPortal = lazy(() => import('./features/participant/ParticipantPortal').then(m => ({ default: m.ParticipantPortal })));
+const AnnouncementsPage = lazy(() => import('./pages/AnnouncementsPage').then(m => ({ default: m.AnnouncementsPage })));
+const AuthPage = lazy(() => import('./pages/AuthPage').then(m => ({ default: m.AuthPage })));
+const GuidePage = lazy(() => import('./pages/GuidePage').then(m => ({ default: m.GuidePage })));
+const CleanerApplyPage = lazy(() => import('./pages/CleanerApplyPage').then(m => ({ default: m.CleanerApplyPage })));
+const LandingPage = lazy(() => import('./pages/LandingPage').then(m => ({ default: m.LandingPage })));
+const PublicIssueReportPage = lazy(() => import('./pages/PublicIssueReportPage').then(m => ({ default: m.PublicIssueReportPage })));
+const StationsPage = lazy(() => import('./pages/StationsPage').then(m => ({ default: m.StationsPage })));
+const VolunteerApplyPage = lazy(() => import('./pages/VolunteerApplyPage').then(m => ({ default: m.VolunteerApplyPage })));
 
 type RouteView =
   | PublicNavTarget
@@ -366,7 +369,17 @@ export default function App() {
     <ErrorBoundary>
       <ThemeLanguageProvider>
         <AuthProvider>
-          <GreenFestApp />
+          <Suspense
+            fallback={
+              <div className="min-h-screen bg-[#f4f7f4] dark:bg-[#0b130f] flex items-center justify-center p-6">
+                <div className="neo-card rounded-2xl p-6 text-center text-sm text-slate-600 dark:text-slate-300" role="status">
+                  Loading GreenFest…
+                </div>
+              </div>
+            }
+          >
+            <GreenFestApp />
+          </Suspense>
         </AuthProvider>
       </ThemeLanguageProvider>
     </ErrorBoundary>
