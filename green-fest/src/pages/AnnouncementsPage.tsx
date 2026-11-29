@@ -36,7 +36,6 @@ export const AnnouncementsPage: React.FC<AnnouncementsPageProps> = ({
     () => [
       { value: 'all_filter', label: t('allAudiences'), keywords: 'all' },
       { value: 'General', label: t('audienceGeneralAll'), keywords: 'general all campus users' },
-      { value: 'Cleaner', label: t('audienceCleaners'), keywords: 'cleaner cleaners' },
     ],
     [t]
   );
@@ -49,6 +48,7 @@ export const AnnouncementsPage: React.FC<AnnouncementsPageProps> = ({
   const filtered = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
     return announcements.filter((ann) => {
+      if (ann.audience !== 'General') return false;
       if (
         audienceFilter !== 'all_filter' &&
         ann.audience !== (audienceFilter as AnnouncementAudience)
