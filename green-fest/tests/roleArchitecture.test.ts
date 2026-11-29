@@ -151,8 +151,8 @@ test('Scenario 8: Admin-only account gets [admin] ONLY with no auto-bundled volu
 });
 
 test('Scenario 9: Bootstrap Super Admin resolves super_admin and admin portal ONLY unless holding other explicit roles', () => {
-  assert.equal(isBootstrappedSuperAdminEmail('rezwanahmedtorabee@gmail.com'), true);
-  assert.equal(isBootstrappedSuperAdminEmail('www.gamingstsr1000@gmail.com'), true);
+  assert.equal(isBootstrappedSuperAdminEmail('rezwanahmedtorabee.s7@gmail.com'), true);
+  assert.equal(isBootstrappedSuperAdminEmail('www.golamfarooktorabee369@gmail.com'), true);
   assert.equal(isBootstrappedSuperAdminEmail('other@baust.edu.bd'), false);
 
   const state = resolveEffectiveRoleState({
