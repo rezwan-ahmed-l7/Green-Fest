@@ -21,6 +21,7 @@ import {
   subscribeMyIssueReports,
 } from '../../services/firestore/issuesService';
 import { markNotificationRead } from '../../services/firestore/notificationsService';
+import { subscribeCleaningSchedules } from '../../services/firestore/schedulesAndTasksService';
 import {
   applyAsVolunteer,
   subscribeAnnouncements,
@@ -28,6 +29,7 @@ import {
 } from '../../services/firestore/operationsService';
 import {
   Announcement,
+  CleaningSchedule,
   IssueReport,
   IssueReportType,
   VolunteerProfile,
@@ -43,7 +45,7 @@ export const PARTICIPANT_TABS = [
   { id: 'campus_zones', label: 'Campus Zones & Map' },
   { id: 'waste_guide', label: 'Segregation & Rounds' },
   { id: 'announcements', label: 'Notices & Alerts' },
-  { id: 'profile', label: 'Profile & Cleaner Onboarding' },
+  { id: 'profile', label: 'Profile & Volunteer Application' },
 ];
 
 const ISSUE_TYPES: IssueReportType[] = [
@@ -79,6 +81,7 @@ export const ParticipantPortal: React.FC<{
 
   const [myIssues, setMyIssues] = useState<IssueReport[]>([]);
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+  const [cleaningSchedules, setCleaningSchedules] = useState<CleaningSchedule[]>([]);
   const [volApplication, setVolApplication] = useState<VolunteerProfile | null>(null);
   const [selectedTimelineReport, setSelectedTimelineReport] = useState<IssueReport | null>(null);
 
@@ -114,6 +117,8 @@ export const ParticipantPortal: React.FC<{
       u3();
     };
   }, [user]);
+
+  useEffect(() => subscribeCleaningSchedules(setCleaningSchedules), []);
 
   useEffect(() => {
     if (profile) {
@@ -486,21 +491,17 @@ export const ParticipantPortal: React.FC<{
               {t('dailyRoundsTitle')}
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <div className="neo-inset rounded-xl p-3 space-y-1">
-                <p className="font-mono font-bold text-emerald-700">07:00</p>
-                <p className="font-bold">{t('morningRoundTitle')}</p>
-                <p className="text-slate-500">{t('morningRoundDesc')}</p>
-              </div>
-              <div className="neo-inset rounded-xl p-3 space-y-1">
-                <p className="font-mono font-bold text-sky-700">12:00</p>
-                <p className="font-bold">{t('middayRoundTitle')}</p>
-                <p className="text-slate-500">{t('middayRoundDesc')}</p>
-              </div>
-              <div className="neo-inset rounded-xl p-3 space-y-1">
-                <p className="font-mono font-bold text-sky-700">16:00</p>
-                <p className="font-bold">{t('afternoonRoundTitle')}</p>
-                <p className="text-slate-500">{t('afternoonRoundDesc')}</p>
-              </div>
+              {cleaningSchedules.filter(schedule => schedule.active).map(schedule => (
+                <div key={schedule.id} className="neo-inset rounded-xl p-3 space-y-1">
+                  <p className="font-mono font-bold text-emerald-700">{schedule.start_time}–{schedule.due_time}</p>
+                  <p className="font-bold">{language === 'bn' ? schedule.name_bn : schedule.name}</p>
+                  <p className="text-slate-500">{language === 'bn' ? schedule.description_bn : schedule.description}</p>
+                  {schedule.includes_floor_sweeping && <p className="text-emerald-700 font-semibold">{tr('Includes floor sweeping', 'মেঝে ঝাড়ু অন্তর্ভুক্ত')}</p>}
+                </div>
+              ))}
+              {cleaningSchedules.filter(schedule => schedule.active).length === 0 && (
+                <p className="text-slate-500">{tr('No active cleaning rounds have been published yet.', 'এখনো কোনো সক্রিয় পরিচ্ছন্নতা রাউন্ড প্রকাশ করা হয়নি।')}</p>
+              )}
             </div>
             <p className="text-[11px] text-slate-500">{t('saidpurRecyclingDisclaimer')}</p>
           </div>
@@ -593,9 +594,9 @@ export const ParticipantPortal: React.FC<{
           <div className="neo-card rounded-2xl p-5 space-y-3 text-xs">
             <h3 className="text-sm font-bold flex items-center gap-2">
               <UserCheck className="w-4 h-4 text-emerald-700" />
-              {tr('Cleaner / Staff Onboarding', 'ক্লিনার / স্টাফ আবেদন')}
+              {tr('Volunteer Application', 'স্বেচ্ছাসেবক আবেদন')}
             </h3>
-            {volApplication ? (
+            {volApplication && volApplication.volunteer_status !== 'rejected' ? (
               <div className="space-y-2">
                 <p>
                   {tr('Application Status:', 'আবেদনের অবস্থা:')} <StatusLabel status={volApplication.volunteer_status} />
@@ -609,7 +610,7 @@ export const ParticipantPortal: React.FC<{
                     onClick={onApplyCleaner}
                     className="px-4 py-2 font-semibold rounded-xl bg-emerald-800 text-white hover:bg-emerald-900"
                   >
-                    {tr('Reapply as Cleaner', 'পুনরায় ক্লিনার আবেদন করুন')}
+                    {tr('Reapply as Volunteer', 'স্বেচ্ছাসেবক হিসেবে পুনরায় আবেদন')}
                   </button>
                 )}
               </div>
@@ -651,6 +652,12 @@ export const ParticipantPortal: React.FC<{
                 </button>
               </form>
             )}
+            <div className="border-t border-emerald-900/10 dark:border-white/10 pt-3 space-y-2">
+              <p className="text-[11px] text-slate-500">{tr('Cleaner registration is a separate process and does not use the Volunteer application.', 'ক্লিনার নিবন্ধন সম্পূর্ণ আলাদা প্রক্রিয়া; এটি স্বেচ্ছাসেবক আবেদন নয়।')}</p>
+              <button type="button" onClick={() => onApplyCleaner?.()} className="px-4 py-2 font-semibold rounded-xl neo-btn-secondary text-emerald-800 dark:text-emerald-300">
+                {tr('Open separate Cleaner Registration', 'আলাদা ক্লিনার নিবন্ধন খুলুন')}
+              </button>
+            </div>
           </div>
         </div>
       )}
