@@ -38,5 +38,5 @@ This project is designed without Cloud Functions or Firebase Admin SDK. Browser 
 - Volunteer registration remains a distinct application and role flow.
 - Public issue reports require reporter name, institutional ID, reporter type and contact, plus a valid existing campus Zone. Location selectors use the existing live Zone → Building → Floor → Area → Dustbin hierarchy; Dustbin is optional.
 - Unauthenticated issue-report clients are create-only. They cannot read/list, update or delete reports. The issue report collection is not a public-readable collection.
-- Announcement audience is restricted to exactly `General` and `Cleaner`.
+- Announcement audience is restricted to exactly `General` and `Cleaner`. Public and Participant clients query/read only `General`; Cleaner clients query/read `General` and `Cleaner`; Admin can review both. Cleaner-only announcements are not public-readable.
 - The automatic BAUST campus initializer is disabled. Never use hard-coded campus seeds to replace or supplement the seven existing live Zones.
