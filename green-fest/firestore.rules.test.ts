@@ -328,3 +328,26 @@ test('BAUST Campus Operations collections define rules with safe list queries, a
   assert.match(rulesText, /'cleaning_task_completed'/);
 });
 
+
+
+test('Cleaner applications are private, applicant-owned, pending-only on submission, and Admin-reviewed', () => {
+  assert.match(rulesText, /match \/cleanerApplications\/\{applicationId\}[\s\S]*?allow get: if[\s\S]*?isOwner\(applicationId\) \|\| isAdmin\(\)/);
+  assert.match(rulesText, /match \/cleanerApplications\/\{applicationId\}[\s\S]*?allow list: if isAdmin\(\)/);
+  assert.match(rulesText, /match \/cleanerApplications\/\{applicationId\}[\s\S]*?incoming\(\)\.applicant_uid == request\.auth\.uid[\s\S]*?incoming\(\)\.status == 'pending'/);
+  assert.match(rulesText, /match \/cleanerApplications\/\{applicationId\}[\s\S]*?isAdmin\(\)[\s\S]*?incoming\(\)\.status in \['approved', 'rejected'\]/);
+  assert.match(rulesText, /match \/cleanerApplications\/\{applicationId\}[\s\S]*?allow delete: if false;/);
+});
+
+test('Public issue reports require reporter identity and can be created without login', () => {
+  assert.match(rulesText, /function isValidIssueReport\(data\)[\s\S]*?'reporter_id'[\s\S]*?'reporter_type'[\s\S]*?'reporter_contact'/);
+  assert.match(rulesText, /match \/issueReports\/\{reportId\}[\s\S]*?!isSignedIn\(\)[\s\S]*?incoming\(\)\.reporter_name is string[\s\S]*?incoming\(\)\.reporter_id is string[\s\S]*?incoming\(\)\.reporter_type in \['student', 'teacher', 'staff'\]/);
+  assert.match(rulesText, /match \/issueReports\/\{reportId\}[\s\S]*?allow update:[\s\S]*?isActiveVerifiedUser\(\)/);
+  assert.match(rulesText, /match \/issueReports\/\{reportId\}[\s\S]*?allow delete: if false;/);
+});
+
+test('Campus hierarchy remains public-readable without exposing private reports', () => {
+  for (const collectionName of ['zones', 'buildings', 'floors', 'areas', 'dustbins']) {
+    assert.match(rulesText, new RegExp('match \\/' + collectionName + '\\/\\{[^}]+\\} \\{\\s*allow get, list: if true;'));
+  }
+  assert.match(rulesText, /match \/issueReports\/\{reportId\}[\s\S]*?allow list: if isAdmin\(\) \|\|/);
+});
