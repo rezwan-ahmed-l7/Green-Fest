@@ -1,5 +1,5 @@
 import {
-  collection, deleteField, doc, getDoc, onSnapshot, orderBy, query, serverTimestamp,
+  collection, deleteField, doc, getDoc, getDocs, onSnapshot, orderBy, query, serverTimestamp, where,
   setDoc, updateDoc, writeBatch, Unsubscribe,
 } from 'firebase/firestore';
 import { generateSafeDocId, sanitizeMultilineText, sanitizeText } from '../../schemas/validation';
@@ -118,12 +118,20 @@ export async function reviewCleanerApplication(input: {
     const zoneId = sanitizeText(input.assignedZoneId || '', 128);
     if (!zoneId) throw new Error('Select the final campus zone before approving.');
     const buildingId = sanitizeText(input.assignedBuildingId || '', 128);
-    const floorIds = (input.assignedFloorIds || []).slice(0, 20);
-    const areaIds = (input.assignedAreaIds || []).slice(0, 20);
+    let floorIds = (input.assignedFloorIds || []).slice(0, 20);
+    let areaIds = (input.assignedAreaIds || []).slice(0, 30);
     if (buildingId) {
       const buildingSnap = await getDoc(doc(db, 'buildings', buildingId));
       if (!buildingSnap.exists() || buildingSnap.data().zone_id !== zoneId) {
         throw new Error('The selected building does not belong to the final assigned Zone.');
+      }
+      if (floorIds.length === 0) {
+        const floorSnap = await getDocs(query(collection(db, 'floors'), where('building_id', '==', buildingId)));
+        floorIds = floorSnap.docs.filter(d => d.data().zone_id === zoneId).map(d => d.id).slice(0, 20);
+      }
+      if (areaIds.length === 0) {
+        const areaSnap = await getDocs(query(collection(db, 'areas'), where('building_id', '==', buildingId)));
+        areaIds = areaSnap.docs.filter(d => d.data().zone_id === zoneId).map(d => d.id).slice(0, 30);
       }
     }
     for (const floorId of floorIds) {
