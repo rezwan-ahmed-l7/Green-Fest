@@ -422,6 +422,14 @@ export const VolunteerApplyPage: React.FC<VolunteerApplyPageProps> = ({
             </div>
           ) : (
             <>
+              {isCleanerAccount && (
+                <div className="neo-card rounded-2xl p-6 space-y-3">
+                  <h2 className="text-base font-bold">{language === 'bn' ? 'এই অ্যাকাউন্টে Cleaner access ইতিমধ্যে আছে' : 'This account already has Cleaner access'}</h2>
+                  <p className="text-xs text-slate-600 dark:text-slate-300">{language === 'bn' ? 'Cleaner ও Volunteer আবেদন আলাদা। একই Cleaner account দিয়ে নতুন Volunteer আবেদন করা যাবে না।' : 'Cleaner and Volunteer applications are separate. A Cleaner account cannot submit a second Volunteer application.'}</p>
+                  <button type="button" onClick={onSuccess} className="w-full py-2.5 px-4 text-sm font-semibold rounded-xl bg-emerald-800 text-white">{t('openPortalDashboard')}</button>
+                </div>
+              )}
+
               {/* Approved State */}
               {isAlreadyApproved && (
                 <div className="neo-card rounded-2xl p-6 space-y-4 border border-emerald-500/20">
@@ -567,7 +575,7 @@ export const VolunteerApplyPage: React.FC<VolunteerApplyPageProps> = ({
               )}
 
               {/* Application Form (for new applicants or rejected applicants in reapplyMode) */}
-              {!isAlreadyApproved && !isPending && !isSuspended && !isRejectedNotice && (
+              {!isCleanerAccount && !isAlreadyApproved && !isPending && !isSuspended && !isRejectedNotice && (
                 <>
                   {!user && (
                     <>
