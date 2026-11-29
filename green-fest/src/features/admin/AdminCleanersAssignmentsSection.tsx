@@ -503,7 +503,7 @@ export const AdminCleanersAssignmentsSection: React.FC<AdminCleanersAssignmentsS
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <h4 className="text-sm font-bold text-slate-700 dark:text-slate-300">
-                    {tr('Legacy / Demo Volunteer Records', 'পুরনো / ডেমো স্বেচ্ছাসেবক রেকর্ড')} ({legacyVolunteersList.length})
+                    {tr('Legacy Volunteer Records', 'পুরনো স্বেচ্ছাসেবক রেকর্ড')} ({legacyVolunteersList.length})
                   </h4>
                   <p className="text-[11px] text-slate-500">
                     {tr(
@@ -538,11 +538,6 @@ export const AdminCleanersAssignmentsSection: React.FC<AdminCleanersAssignmentsS
                           <tr key={v.id}>
                             <td className="py-2 pr-3 font-medium">
                               {cleanDisplayText(v.display_name)}
-                              {v.is_demo_seed && (
-                                <span className="ml-1.5 text-[10px] font-mono text-amber-700 dark:text-amber-400">
-                                  (seed)
-                                </span>
-                              )}
                             </td>
                             <td className="py-2 pr-3">
                               <div>{v.email}</div>
