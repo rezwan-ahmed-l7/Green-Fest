@@ -268,21 +268,28 @@ const PROTECTED_OWNER_EMAILS = new Set([
  */
 function isProtectedOwnerRecord(
   documentId: string,
-  data: Record<string, unknown>
+  data: Record<string, unknown>,
+  protectedOwnerUids: Set<string>
 ): boolean {
   const ownerEmails = new Set([...PROTECTED_OWNER_EMAILS]);
   const scalarIdentityFields = ['uid', 'user_id', 'applicant_uid', 'cleaner_uid', 'volunteer_uid'];
-  if (scalarIdentityFields.some((field) => typeof data[field] === 'string' && ownerEmails.has(String(data[field]).toLowerCase()))) {
+  if (scalarIdentityFields.some((field) => {
+    if (typeof data[field] !== 'string') return false;
+    const value = String(data[field]);
+    return ownerEmails.has(value.toLowerCase()) || protectedOwnerUids.has(value);
+  })) {
     return true;
   }
 
   const email = typeof data.email === 'string' ? data.email.toLowerCase() : '';
   if (ownerEmails.has(email)) return true;
-  if (ownerEmails.has(documentId.toLowerCase())) return true;
+  if (ownerEmails.has(documentId.toLowerCase()) || protectedOwnerUids.has(documentId)) return true;
 
   const identityArrays = ['member_uids', 'volunteer_uids', 'cleaner_uids', 'participant_uids'];
   return identityArrays.some((field) =>
-    Array.isArray(data[field]) && data[field].some((value) => typeof value === 'string' && ownerEmails.has(value.toLowerCase()))
+    Array.isArray(data[field]) && data[field].some((value) =>
+      typeof value === 'string' && (ownerEmails.has(value.toLowerCase()) || protectedOwnerUids.has(value))
+    )
   );
 }
 
@@ -296,6 +303,18 @@ export async function clearDemoDatasetOnly(
 
   let deleted = 0;
   let failed = 0;
+
+  // Resolve protected owner UIDs from their private user profiles before touching
+  // operational records, so linked shifts/attendance/assignments are protected too.
+  const protectedOwnerUids = new Set<string>();
+  const ownerProfiles = await getDocs(
+    query(collection(db, 'users'), where('email', 'in', [...PROTECTED_OWNER_EMAILS]))
+  );
+  for (const profile of ownerProfiles.docs) {
+    protectedOwnerUids.add(profile.id);
+    const profileUid = profile.data().uid;
+    if (typeof profileUid === 'string' && profileUid) protectedOwnerUids.add(profileUid);
+  }
 
   for (let i = 0; i < DEMO_COLLECTIONS.length; i++) {
     const colName = DEMO_COLLECTIONS[i];
@@ -314,7 +333,7 @@ export async function clearDemoDatasetOnly(
         return (
           data.is_demo_seed === true &&
           data.dataset_id === DEMO_DATASET_ID &&
-          !isProtectedOwnerRecord(d.id, data as Record<string, unknown>)
+          !isProtectedOwnerRecord(d.id, data as Record<string, unknown>, protectedOwnerUids)
         );
       });
       if (targetDocs.length === 0) continue;
