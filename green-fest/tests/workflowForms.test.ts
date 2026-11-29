@@ -26,7 +26,11 @@ test('Cleaner registration is a separate route and records a pending application
   assert.match(rules, /applicationId == request\.auth\.uid/);
   assert.match(rules, /allow list: if isAdmin\(\)/);
   const volunteerService = readProjectFile('src/services/firestore/operationsService.ts');
+  const volunteerPage = readProjectFile('src/pages/VolunteerApplyPage.tsx');
+  const translations = readProjectFile('src/constants/i18n.ts');
   const roleWorkflow = readProjectFile('src/utils/workflow.ts');
+  assert.match(translations, /Campus Volunteer Application/);
+  assert.match(volunteerPage, /isCleanerAccount/);
   assert.match(volunteerService, /Cleaner accounts use the separate Cleaner workflow/);
   assert.match(roleWorkflow, /nextRoles\.push\('volunteer'\)/);
   assert.match(roleWorkflow, /if \(existingRoles\.includes\('cleaner'\)\) return existingRoles/);
