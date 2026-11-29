@@ -173,18 +173,17 @@ export async function reviewCleanerApplication(input: {
     }
 
     const currentRole = latestRoleSnap.exists() ? (latestRoleSnap.data() as UserRoleDoc) : null;
-    if (currentRole?.roles?.some(role => role === 'admin' || role === 'super_admin')) {
-      throw new Error('Privileged accounts cannot be converted through Cleaner onboarding.');
-    }
-    if (currentRole?.roles?.some(role => role === 'volunteer' || role === 'waste_manager') || existingCleanerProfileSnap.exists()) {
-      throw new Error('An existing Volunteer profile or role was found. Preserve it and complete a separate Admin-reviewed role migration before Cleaner approval.');
-    }
-    if (currentRole?.roles?.includes('cleaner')) {
-      throw new Error('This account already has the Cleaner role.');
-    }
-
     const now = serverTimestamp();
     if (input.decision === 'approved') {
+      if (currentRole?.roles?.some(role => role === 'admin' || role === 'super_admin')) {
+        throw new Error('Privileged accounts cannot be converted through Cleaner onboarding.');
+      }
+      if (currentRole?.roles?.some(role => role === 'volunteer' || role === 'waste_manager') || existingCleanerProfileSnap.exists()) {
+        throw new Error('An existing Volunteer profile or role was found. Preserve it and complete a separate Admin-reviewed role migration before Cleaner approval.');
+      }
+      if (currentRole?.roles?.includes('cleaner')) {
+        throw new Error('This account already has the Cleaner role.');
+      }
       const approvedRoles = Array.from(new Set<UserRoleDoc['roles'][number]>([
         ...(currentRole?.roles || []),
         'cleaner',
