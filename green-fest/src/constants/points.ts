@@ -3,10 +3,10 @@ import { RoundingMode, WasteCategory } from '../types/models';
 export const DEMO_DATASET_ID = 'greenfest_demo_2027_v1';
 export const DEMO_SEED_VERSION = 1;
 
-export const BOOTSTRAPPED_SUPER_ADMIN_EMAIL = 'www.gamingstsr1000@gmail.com';
+export const BOOTSTRAPPED_SUPER_ADMIN_EMAIL = 'www.golamfarooktorabee369@gmail.com';
 export const BOOTSTRAPPED_SUPER_ADMIN_EMAILS = [
-  'rezwanahmedtorabee@gmail.com',
-  'www.gamingstsr1000@gmail.com',
+  'rezwanahmedtorabee.s7@gmail.com',
+  'www.golamfarooktorabee369@gmail.com',
 ] as const;
 
 // Verified coordinates for BAUST Main Building, Saidpur Cantonment
