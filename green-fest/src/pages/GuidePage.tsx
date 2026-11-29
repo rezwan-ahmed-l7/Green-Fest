@@ -19,7 +19,7 @@ export const GuidePage: React.FC<GuidePageProps> = ({
   onNavigateVolunteerApply,
   onEnterPortal,
 }) => {
-  const { user, campusWasteCategories, campusSettings } = useAuth();
+  const { user, campusWasteCategories } = useAuth();
   const { language, t } = useThemeLanguage();
 
   const streams = useMemo(() => {
@@ -28,10 +28,9 @@ export const GuidePage: React.FC<GuidePageProps> = ({
         .filter((c) => c.active)
         .sort((a, b) => a.sort_order - b.sort_order);
     }
-    return BAUST_INITIAL_WASTE_CATEGORIES;
+    return [];
   }, [campusWasteCategories]);
 
-  const allowAnonymous = Boolean(campusSettings?.allow_anonymous_issue_reports);
 
   return (
     <PublicLayout
@@ -58,9 +57,7 @@ export const GuidePage: React.FC<GuidePageProps> = ({
             onClick={() =>
               user
                 ? onEnterPortal()
-                : allowAnonymous
-                ? onNavigateRoute('report_issue')
-                : onNavigateAuth('register')
+                : onNavigateRoute('report_issue')
             }
             className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold rounded-xl bg-emerald-800 text-white hover:bg-emerald-900"
           >
