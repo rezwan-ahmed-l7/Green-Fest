@@ -9,7 +9,7 @@ import { CleanerApplication } from '../types/models';
 import { InlineFeedback } from '../components/common/DataStates';
 import { cleanDisplayText } from '../utils/display';
 
-interface CleanerApplyPageProps { onBackHome: () => void; }
+interface CleanerApplyPageProps { onBackHome: () => void; onEnterPortal: () => void; }
 
 const WORK_TYPES = [
   ['floor_sweeping', 'Floor sweeping', 'মেঝে ঝাড়ু দেওয়া'],
@@ -21,7 +21,7 @@ const WORK_TYPES = [
   ['maintenance_support', 'General maintenance support', 'সাধারণ রক্ষণাবেক্ষণ'],
 ] as const;
 
-export const CleanerApplyPage: React.FC<CleanerApplyPageProps> = ({ onBackHome }) => {
+export const CleanerApplyPage: React.FC<CleanerApplyPageProps> = ({ onBackHome, onEnterPortal }) => {
   const { user, profile, campusZones, campusBuildings, campusAreas } = useAuth();
   const { language } = useThemeLanguage();
   const tr = (en: string, bn: string) => language === 'bn' ? bn : en;
@@ -121,7 +121,7 @@ export const CleanerApplyPage: React.FC<CleanerApplyPageProps> = ({ onBackHome }
         {application && (application.status === 'pending' || application.status === 'approved') && (
           <div className="neo-card rounded-2xl p-5 flex gap-3">
             {application.status === 'pending' ? <Clock className="w-5 h-5 text-amber-600" /> : <ShieldCheck className="w-5 h-5 text-emerald-700" />}
-            <div><b>{application.status === 'pending' ? tr('Application pending review', 'আবেদন যাচাইয়ের অপেক্ষায়') : tr('Application approved', 'আবেদন অনুমোদিত')}</b><p className="text-xs text-slate-600 dark:text-slate-300 mt-1">{application.status === 'pending' ? tr('You cannot access Cleaner operations until an Admin approves your application.', 'অ্যাডমিন অনুমোদন না দেওয়া পর্যন্ত ক্লিনার অপারেশন ব্যবহার করা যাবে না।') : tr('Your Cleaner access has been approved. Sign in to open your Cleaner portal.', 'তোমার ক্লিনার অ্যাক্সেস অনুমোদিত হয়েছে। ক্লিনার পোর্টালে প্রবেশ করতে সাইন ইন করো।')}</p></div>
+            <div className="flex-1"><b>{application.status === 'pending' ? tr('Application pending review', 'আবেদন যাচাইয়ের অপেক্ষায়') : tr('Application approved', 'আবেদন অনুমোদিত')}</b><p className="text-xs text-slate-600 dark:text-slate-300 mt-1">{application.status === 'pending' ? tr('You cannot access Cleaner operations until an Admin approves your application.', 'অ্যাডমিন অনুমোদন না দেওয়া পর্যন্ত ক্লিনার অপারেশন ব্যবহার করা যাবে না।') : tr('Your Cleaner access has been approved. Open your Cleaner portal to continue.', 'তোমার ক্লিনার অ্যাক্সেস অনুমোদিত হয়েছে। ক্লিনার পোর্টালে প্রবেশ করো।')}</p>{application.status === 'approved' && user && <button type="button" onClick={onEnterPortal} className="mt-3 px-4 py-2 rounded-xl bg-emerald-800 text-white text-xs font-semibold">{tr('Open Cleaner Portal', 'ক্লিনার পোর্টাল খুলুন')}</button>}</div>
           </div>
         )}
         {!user && <div className="neo-card rounded-2xl p-5 space-y-3"><p className="text-sm">{tr('Sign in securely with your Google account. This does not automatically grant Participant or Cleaner access.', 'Google account দিয়ে নিরাপদে প্রবেশ করো। এতে স্বয়ংক্রিয়ভাবে Participant বা Cleaner role দেওয়া হবে না।')}</p><button type="button" disabled={busy} onClick={() => void handleGoogle()} className="w-full py-3 rounded-xl bg-emerald-800 text-white font-semibold disabled:opacity-50">{busy ? tr('Please wait…', 'অপেক্ষা করো…') : tr('Continue with Google', 'Google দিয়ে চালিয়ে যাও')}</button></div>}
