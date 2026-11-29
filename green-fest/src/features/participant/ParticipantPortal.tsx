@@ -32,7 +32,6 @@ import {
   IssueReportType,
   VolunteerProfile,
 } from '../../types/models';
-import { BAUST_INITIAL_WASTE_CATEGORIES } from '../../utils/campusOps';
 import { cleanDisplayText } from '../../utils/display';
 import { CampusMap } from '../../components/common/CampusMap';
 import { EmptyState, InlineFeedback, StatusLabel } from '../../components/common/DataStates';
@@ -151,10 +150,7 @@ export const ParticipantPortal: React.FC<{
 
   const zoneMap = useMemo(() => new Map(campusZones.map((z) => [z.id, z])), [campusZones]);
   const categories = useMemo(
-    () =>
-      campusWasteCategories.length > 0
-        ? campusWasteCategories
-        : BAUST_INITIAL_WASTE_CATEGORIES.map((c) => ({ ...c, id: `cat_${c.code}` })),
+    () => [...campusWasteCategories].filter((category) => category.active).sort((a, b) => a.sort_order - b.sort_order),
     [campusWasteCategories]
   );
 
@@ -180,6 +176,9 @@ export const ParticipantPortal: React.FC<{
         issue_type: issueType,
         description,
         reporter_name: profile?.full_name || user?.displayName || 'Campus Reporter',
+        reporter_id: profile?.student_id || '',
+        reporter_type: 'student',
+        reporter_contact: profile?.phone || user?.email || '',
         is_anonymous: false,
         zones: campusZones,
         floors: campusFloors,
@@ -540,7 +539,7 @@ export const ParticipantPortal: React.FC<{
           <div className="neo-card rounded-2xl p-5 space-y-3">
             <h3 className="text-sm font-bold">{tr('Campus Announcements', 'ক্যাম্পাস ঘোষণা')}</h3>
             {announcements
-              .filter((a) => ['all', 'participants'].includes(a.audience))
+              .filter((a) => a.audience === 'General')
               .map((a) => (
                 <div key={a.id} className="neo-inset rounded-xl p-3 text-xs space-y-1">
                   <p className="font-bold">{cleanDisplayText(a.title)}</p>
