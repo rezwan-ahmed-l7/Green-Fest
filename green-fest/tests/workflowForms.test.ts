@@ -25,6 +25,11 @@ test('Cleaner registration is a separate route and records a pending application
   assert.match(rules, /match \/cleanerApplications\/\{applicationId\}/);
   assert.match(rules, /applicationId == request\.auth\.uid/);
   assert.match(rules, /allow list: if isAdmin\(\)/);
+  const volunteerService = readProjectFile('src/services/firestore/operationsService.ts');
+  const roleWorkflow = readProjectFile('src/utils/workflow.ts');
+  assert.match(volunteerService, /Cleaner accounts use the separate Cleaner workflow/);
+  assert.match(roleWorkflow, /nextRoles\.push\('volunteer'\)/);
+  assert.match(roleWorkflow, /if \(existingRoles\.includes\('cleaner'\)\) return existingRoles/);
 });
 
 test('Cleaner approval requires an explicit Admin-selected zone and does not silently use applicant preference', () => {
