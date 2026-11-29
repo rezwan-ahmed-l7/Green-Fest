@@ -265,12 +265,13 @@ export const VolunteerApplyPage: React.FC<VolunteerApplyPageProps> = ({
     }
   };
 
+  const isCleanerAccount = Boolean(user) && hasRole('cleaner');
   const isAlreadyApproved =
-    Boolean(user) && (hasRole('cleaner') || myApplication?.volunteer_status === 'approved');
-  const isPending = Boolean(user) && myApplication?.volunteer_status === 'pending';
-  const isSuspended = Boolean(user) && myApplication?.volunteer_status === 'suspended';
+    Boolean(user) && (hasRole('volunteer') || (myApplication?.volunteer_status === 'approved' && !isCleanerAccount));
+  const isPending = Boolean(user) && !isCleanerAccount && myApplication?.volunteer_status === 'pending';
+  const isSuspended = Boolean(user) && !isCleanerAccount && myApplication?.volunteer_status === 'suspended';
   const isRejectedNotice =
-    Boolean(user) && myApplication?.volunteer_status === 'rejected' && !reapplyMode;
+    Boolean(user) && !isCleanerAccount && myApplication?.volunteer_status === 'rejected' && !reapplyMode;
 
   const activeStep = isAlreadyApproved || isPending || isSuspended || isRejectedNotice
     ? 3
