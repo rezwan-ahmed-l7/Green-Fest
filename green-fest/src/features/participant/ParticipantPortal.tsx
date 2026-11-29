@@ -606,7 +606,7 @@ export const ParticipantPortal: React.FC<{
                 )}
               </div>
             ) : (
-              <form onSubmit={handleApplyCleaner} className="space-y-3">
+              <form onSubmit={handleApplyVolunteer} className="space-y-3">
                 <select
                   value={applyZoneId || campusZones[0]?.id || ''}
                   onChange={(e) => setApplyZoneId(e.target.value)}
