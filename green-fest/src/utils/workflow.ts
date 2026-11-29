@@ -361,7 +361,7 @@ export function primaryRoleToRolesArray(
     case 'admin':
       return ['admin'];
     case 'cleaner':
-      return ['cleaner'];
+      return [...(existingRoles.includes('participant') ? ['participant' as const] : []), 'cleaner'];
     case 'participant':
       return ['participant'];
     case 'unassigned':
