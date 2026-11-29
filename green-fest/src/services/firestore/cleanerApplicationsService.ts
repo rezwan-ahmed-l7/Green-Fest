@@ -129,7 +129,8 @@ export async function reviewCleanerApplication(input: {
     for (const areaId of areaIds) {
       const areaSnap = await getDoc(doc(db, 'areas', areaId));
       if (!areaSnap.exists() || areaSnap.data().zone_id !== zoneId ||
-          (buildingId && areaSnap.data().building_id && areaSnap.data().building_id !== buildingId)) {
+          (buildingId && areaSnap.data().building_id && areaSnap.data().building_id !== buildingId) ||
+          (floorIds.length > 0 && areaSnap.data().floor_id && !floorIds.includes(areaSnap.data().floor_id))) {
         throw new Error('A selected area does not belong to the final assigned location.');
       }
     }
