@@ -60,7 +60,7 @@ export const PublicIssueReportPage: React.FC<PublicIssueReportPageProps> = ({
       setError(tr('Enter your name, institutional ID and a valid contact number or email.', 'নাম, প্রাতিষ্ঠানিক আইডি এবং সঠিক যোগাযোগ নম্বর বা ইমেইল দিন।')); return;
     }
     if (!zoneId) { setError(tr('Select a campus zone.', 'ক্যাম্পাস জোন নির্বাচন করুন।')); return; }
-    if (description.trim().length < 5) { setError(tr('Describe the issue in at least 5 characters.', 'কমপক্ষে ৫ অক্ষরে সমস্যাটি বর্ণনা করুন।')); return; }
+    if (description.trim().length > 0 && description.trim().length < 5) { setError(tr('If you add a description, use at least 5 characters.', 'বিবরণ দিলে কমপক্ষে ৫ অক্ষর লিখুন।')); return; }
     setBusy(true);
     try {
       const id = await submitIssueReport({
@@ -112,7 +112,7 @@ export const PublicIssueReportPage: React.FC<PublicIssueReportPageProps> = ({
           <section className="space-y-3">
             <h2 className="text-sm font-bold">{tr('Issue details', 'সমস্যার বিবরণ')}</h2>
             <label className="text-xs space-y-1">{tr('Issue type', 'সমস্যার ধরন')} *<select required value={issueType} onChange={e=>setIssueType(e.target.value as IssueReportType)} className="w-full px-3 py-2 rounded-xl neo-inset text-sm">{ISSUE_TYPES.map(it=><option key={it} value={it}>{getIssueTypeLabel(language,it)}</option>)}</select></label>
-            <label className="text-xs space-y-1">{tr('Description', 'বিস্তারিত')} *<textarea required minLength={5} maxLength={600} rows={4} value={description} onChange={e=>setDescription(e.target.value)} placeholder={tr('Describe what happened and any nearby landmark.', 'কী সমস্যা হয়েছে এবং কাছাকাছি কোনো পরিচিত স্থান থাকলে লিখুন।')} className="w-full px-3 py-2 rounded-xl neo-inset text-sm" /></label>
+            <label className="text-xs space-y-1">{tr('Description (optional)', 'বিস্তারিত (ঐচ্ছিক)')}<textarea maxLength={600} rows={4} value={description} onChange={e=>setDescription(e.target.value)} placeholder={tr('Describe what happened and any nearby landmark.', 'কী সমস্যা হয়েছে এবং কাছাকাছি কোনো পরিচিত স্থান থাকলে লিখুন।')} className="w-full px-3 py-2 rounded-xl neo-inset text-sm" /></label>
           </section>
           <label aria-hidden="true" className="hidden">Website<input tabIndex={-1} autoComplete="off" value={honeypot} onChange={e=>setHoneypot(e.target.value)} /></label>
           <div className="flex flex-wrap justify-between items-center gap-3 border-t border-emerald-900/10 pt-4">
