@@ -40,7 +40,7 @@ import {
   updateMaintenanceTaskByCleaner,
 } from '../../services/firestore/maintenanceService';
 import { markNotificationRead } from '../../services/firestore/notificationsService';
-import { subscribeAnnouncements } from '../../services/firestore/operationsService';
+import { subscribeCleanerAnnouncements } from '../../services/firestore/operationsService';
 import {
   completeCleaningTask,
   startCleaningTask,
@@ -151,7 +151,7 @@ export const CleanerPortal: React.FC<{
       subscribeAssignedIssueReports(user.uid, setIssues),
       subscribeMyMaintenanceTasks(user.uid, setMaintenanceTasks),
       subscribeMyWasteCollectionRecords(user.uid, setMyCollections),
-      subscribeAnnouncements(true, setAnnouncements),
+      subscribeCleanerAnnouncements(setAnnouncements),
     ];
     return () => unsubs.forEach((u) => u());
   }, [user]);
