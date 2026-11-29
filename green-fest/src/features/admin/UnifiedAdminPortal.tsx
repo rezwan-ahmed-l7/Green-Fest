@@ -53,7 +53,6 @@ import {
   WasteCollectionRecord,
 } from '../../types/models';
 import {
-  BAUST_PROPOSED_ASSIGNMENT_SLOTS,
   formatLocalDateYmd,
   isCleaningTaskOverdue,
   isGenuineActiveCleaner,
@@ -168,10 +167,9 @@ export const UnifiedAdminPortal: React.FC<{
     const problemBins = dustbins.filter((b) =>
       ['full', 'damaged', 'missing', 'under_maintenance'].includes(b.status)
     ).length;
-    const unassignedSlots = BAUST_PROPOSED_ASSIGNMENT_SLOTS.filter((slot) => {
-      const m = assignments.find((a) => a.id === slot.id);
-      return !m || !m.cleaner_uid;
-    }).length;
+    const unassignedSlots = campusZones.filter((zone) =>
+      !assignments.some((a) => a.zone_id === zone.id && a.active && Boolean(a.cleaner_uid))
+    ).length;
     const approvedCleaners = volunteers.filter((v) =>
       isGenuineActiveCleaner(v, roleMap.size > 0 ? roleMap : undefined)
     ).length;
@@ -198,7 +196,7 @@ export const UnifiedAdminPortal: React.FC<{
       pendingApps,
       openWindows,
     };
-  }, [tasks, issues, maintenanceTasks, dustbins, assignments, volunteers, roleMap, windows, todayYmd]);
+  }, [tasks, issues, maintenanceTasks, dustbins, assignments, volunteers, roleMap, windows, todayYmd, campusZones]);
 
   const handleTogglePlatformMaintenance = async () => {
     if (!systemConfig) return;
