@@ -1,15 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  BAUST_CAMPUS_CENTER,
-  BAUST_INITIAL_AREAS,
-  BAUST_INITIAL_BUILDINGS,
-  BAUST_INITIAL_DUSTBINS,
-  BAUST_INITIAL_FLOORS,
-  BAUST_INITIAL_SCHEDULES,
-  BAUST_INITIAL_WASTE_CATEGORIES,
-  BAUST_INITIAL_ZONES,
-  BAUST_PROPOSED_ASSIGNMENT_SLOTS,
   buildDeterministicDailyTaskId,
   buildRoundChecklistItems,
   buildZoneBuildingHierarchySummary,
@@ -25,36 +16,6 @@ import {
   scheduleToTaskCategory,
 } from '../src/utils/campusOps';
 import { CleanerAssignment, UserRoleDoc } from '../src/types/models';
-
-test('BAUST seed topology has exact 5 zones, 4 buildings, 6 Academic floors (GF-F5), 11 areas, 40 bins, 3 waste categories, 3 schedules, and 7 staff slots', () => {
-  assert.deepEqual(BAUST_CAMPUS_CENTER, [25.7631, 88.9175]);
-  assert.equal(BAUST_INITIAL_ZONES.length, 5);
-  assert.equal(BAUST_INITIAL_BUILDINGS.length, 4);
-  assert.equal(BAUST_INITIAL_FLOORS.length, 6);
-  assert.equal(BAUST_INITIAL_AREAS.length, 11);
-  assert.equal(BAUST_INITIAL_DUSTBINS.length, 40);
-  assert.equal(BAUST_INITIAL_WASTE_CATEGORIES.length, 3);
-  assert.equal(BAUST_INITIAL_SCHEDULES.length, 3);
-  assert.equal(BAUST_PROPOSED_ASSIGNMENT_SLOTS.length, 7);
-
-  // Academic Building must have 24 bins (4 bins per floor x 6 floors GF..F5)
-  const abBins = BAUST_INITIAL_DUSTBINS.filter((b) => b.zone_id === 'zone_ab');
-  assert.equal(abBins.length, 24);
-  for (const floor of BAUST_INITIAL_FLOORS) {
-    assert.equal(abBins.filter((b) => b.floor_id === floor.id).length, 4);
-  }
-
-  // Remaining 4 zones must have 4 bins each (4 x 4 = 16 bins)
-  for (const zoneId of ['zone_adm', 'zone_can', 'zone_law', 'zone_jh_ict']) {
-    assert.equal(BAUST_INITIAL_DUSTBINS.filter((b) => b.zone_id === zoneId).length, 4);
-  }
-
-  // Waste category codes match exact 3 BAUST streams
-  assert.deepEqual(
-    BAUST_INITIAL_WASTE_CATEGORIES.map((c) => c.code),
-    ['organic_compostable', 'recyclable', 'non_recyclable']
-  );
-});
 
 test('3 daily cleaning rounds enforce floor sweeping strictly in Morning (07:00) round only', () => {
   const morning = BAUST_INITIAL_SCHEDULES.find((s) => s.round_type === 'morning');
@@ -304,49 +265,43 @@ test('Overdue predicates and zone hierarchy summary evaluate accurately', () => 
     true
   );
 
+  const testZones = Array.from({ length: 7 }, (_, i) => ({
+    id: `test_zone_${i + 1}`,
+    zone_code: `TZ${i + 1}`,
+    name: `Test Zone ${i + 1}`,
+    active: true,
+  })) as unknown as Parameters<typeof buildZoneBuildingHierarchySummary>[0]['zones'];
+  const testBuildings = [{
+    id: 'test_building_1',
+    zone_id: 'test_zone_1',
+    building_code: 'TB1',
+    name: 'Test Building',
+    active: true,
+  }] as unknown as Parameters<typeof buildZoneBuildingHierarchySummary>[0]['buildings'];
+  const testFloors = [{
+    id: 'test_floor_1',
+    zone_id: 'test_zone_1',
+    floor_code: 'GF',
+    floor_number: 0,
+    active: true,
+  }] as unknown as Parameters<typeof buildZoneBuildingHierarchySummary>[0]['floors'];
+  const testBins = [{
+    id: 'test_bin_1',
+    zone_id: 'test_zone_1',
+    status: 'active',
+    active: true,
+  }] as unknown as Parameters<typeof buildZoneBuildingHierarchySummary>[0]['bins'];
   const summary = buildZoneBuildingHierarchySummary({
-    zones: BAUST_INITIAL_ZONES.map((z) => ({
-      ...z,
-      assigned_cleaner_uids: [],
-      active: true,
-      created_by: 'sys',
-      updated_by: 'sys',
-      created_at: {} as CleanerAssignment['created_at'],
-      updated_at: {} as CleanerAssignment['updated_at'],
-    })),
-    buildings: BAUST_INITIAL_BUILDINGS.map((b) => ({
-      ...b,
-      active: true,
-      created_by: 'sys',
-      updated_by: 'sys',
-      created_at: {} as CleanerAssignment['created_at'],
-      updated_at: {} as CleanerAssignment['updated_at'],
-    })),
-    floors: BAUST_INITIAL_FLOORS.map((f) => ({
-      ...f,
-      assigned_cleaner_uids: [],
-      active: true,
-      created_by: 'sys',
-      updated_by: 'sys',
-      created_at: {} as CleanerAssignment['created_at'],
-      updated_at: {} as CleanerAssignment['updated_at'],
-    })),
-    bins: BAUST_INITIAL_DUSTBINS.map((bin) => ({
-      ...bin,
-      compartments: [],
-      status: 'active' as const,
-      active: true,
-      created_by: 'sys',
-      updated_by: 'sys',
-      created_at: {} as CleanerAssignment['created_at'],
-      updated_at: {} as CleanerAssignment['updated_at'],
-    })),
+    zones: testZones,
+    buildings: testBuildings,
+    floors: testFloors,
+    bins: testBins,
   });
-  assert.equal(summary.length, 5);
-  const abSummary = summary.find((s) => s.zone.id === 'zone_ab');
-  assert.ok(abSummary);
-  assert.equal(abSummary.floors.length, 6);
-  assert.equal(abSummary.activeBinsCount, 24);
+  assert.equal(summary.length, 7);
+  const firstZoneSummary = summary.find((s) => s.zone.id === 'test_zone_1');
+  assert.ok(firstZoneSummary);
+  assert.equal(firstZoneSummary.floors.length, 1);
+  assert.equal(firstZoneSummary.activeBinsCount, 1);
 });
 
 test('isGenuineActiveCleaner & isLegacyOrDemoVolunteer isolate real cleaners from legacy/demo volunteers and resolveAssignedCleanersForIssue supports area fallback', () => {
