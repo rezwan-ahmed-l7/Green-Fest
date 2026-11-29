@@ -1925,6 +1925,18 @@ service cloud.firestore {
                        exists(/databases/$(database)/documents/zones/$(incoming().zone_id)) && (
                          (isActiveVerifiedUser() && isAdmin()) ||
                          (isActiveVerifiedUser() &&
+                          incoming().keys().hasOnly([
+                            'zone_id', 'building_id', 'floor_id', 'area_id', 'bin_id', 'bin_code',
+                            'issue_type', 'description', 'reporter_uid', 'reporter_name', 'reporter_id',
+                            'reporter_type', 'reporter_contact', 'is_anonymous', 'priority', 'status',
+                            'assigned_cleaner_uids', 'unassigned_for_admin', 'action_history',
+                            'is_deleted', 'created_at', 'updated_at'
+                          ]) &&
+                          incoming().action_history is list &&
+                          incoming().action_history.size() == 1 &&
+                          incoming().action_history[0].actor_uid == request.auth.uid &&
+                          incoming().action_history[0].actor_name == incoming().reporter_name &&
+                          incoming().action_history[0].status_after == incoming().status &&
                           incoming().is_anonymous == false &&
                           incoming().get('reporter_uid', '') == request.auth.uid &&
                           incoming().priority == 'medium' &&
