@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   ClipboardCheck,
   ShieldAlert,
-  Sparkles,
   Trash2,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -18,7 +17,6 @@ import {
   subscribeAllAttendanceRecords,
   subscribeAttendanceWindows,
 } from '../../services/firestore/attendanceService';
-import { initializeBaustCampusConfig } from '../../services/firestore/campusLocationService';
 import {
   subscribeAllWasteCollectionRecords,
   subscribeCollectionPointTransfers,
@@ -202,24 +200,6 @@ export const UnifiedAdminPortal: React.FC<{
     };
   }, [tasks, issues, maintenanceTasks, dustbins, assignments, volunteers, roleMap, windows, todayYmd]);
 
-  const handleQuickInit = async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      const res = await initializeBaustCampusConfig();
-      setSuccess(
-        tr(
-          `BAUST Campus Initialization complete (${res.totalCreated} created, ${res.totalSkipped} existing skipped).`,
-          `BAUST ক্যাম্পাস কনফিগারেশন সম্পন্ন (${res.totalCreated}টি তৈরি, ${res.totalSkipped}টি স্কিপ)।`
-        )
-      );
-    } catch (err) {
-      setError(formatFriendlyFirestoreError(err, language));
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const handleTogglePlatformMaintenance = async () => {
     if (!systemConfig) return;
     setBusy(true);
@@ -253,29 +233,15 @@ export const UnifiedAdminPortal: React.FC<{
 
       {activeTab === 'overview' && (
         <div className="space-y-6">
-          {/* Campus Setup Warning / Quick Initialize */}
+          {/* Existing campus hierarchy is authoritative; never auto-seed replacement zones. */}
           {campusZones.length === 0 && (
-            <div className="neo-surface rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border border-amber-300/60 dark:border-amber-800/60">
-              <div className="space-y-1">
-                <h3 className="text-sm font-bold flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-amber-600" />
-                  {tr('BAUST Campus Operations Setup Pending', 'BAUST ক্যাম্পাস সেটআপ অপেক্ষমাণ')}
-                </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-300">
-                  {tr(
-                    'Initialize the 5 zones, 4 buildings, 6 Academic Building floors (GF–F5), 11 areas, 40 dustbins, 3 waste categories, and 3 daily rounds.',
-                    '৫টি জোন, ৪টি ভবন, ৬টি তলা (GF–F5), ১১টি এলাকা, ৪০টি ডাস্টবিন এবং ৩টি দৈনিক রাউন্ড সেটআপ করুন।'
-                  )}
-                </p>
-              </div>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => void handleQuickInit()}
-                className="px-4 py-2.5 text-xs font-semibold rounded-xl bg-emerald-800 text-white hover:bg-emerald-900 disabled:opacity-50 shrink-0 min-h-[44px]"
-              >
-                {busy ? t('processing') : t('initBaustBtn')}
-              </button>
+            <div className="neo-surface rounded-2xl p-5 border border-amber-300/60 dark:border-amber-800/60">
+              <h3 className="text-sm font-bold text-amber-800 dark:text-amber-300">
+                {tr('Campus hierarchy is not available', 'ক্যাম্পাসের অবস্থান তালিকা পাওয়া যাচ্ছে না')}
+              </h3>
+              <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
+                {tr('No fallback zones will be generated. Verify the named Firestore database connection and import the existing seven-zone campus hierarchy through the reviewed Firebase handoff.', 'কোনো বিকল্প জোন তৈরি হবে না। Named Firestore database সংযোগ যাচাই করে নির্ধারিত Firebase handoff অনুযায়ী বিদ্যমান সাতটি জোন আনতে হবে।')}
+              </p>
             </div>
           )}
 
