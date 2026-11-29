@@ -239,14 +239,14 @@ export const TRANSLATIONS: Record<LanguageCode, Record<string, string>> = {
     volunteerAccessApproved: 'Volunteer Access Approved',
     volunteerAlreadyApprovedDesc:
       'Your account is already approved as a BAUST Campus Volunteer.',
-    assignedStationsPrefix: 'Assigned zones',
+    assignedStationsPrefix: 'Assigned stations',
     openPortalDashboard: 'Open Portal Dashboard',
     appUnderReview: 'Application Under Review',
     appUnderReviewDesc:
       'Your Volunteer application is in the Admin review queue. Duplicate submissions are paused while your application is pending.',
     applicantLabel: 'Applicant',
     availabilityShort: 'Availability',
-    preferredStationShort: 'Preferred Zone',
+    preferredStationShort: 'Preferred station',
     continueParticipantWhileWaiting: 'Continue to Participant Portal While Waiting',
     volunteerSuspendedTitle: 'Volunteer Access Suspended',
     volunteerSuspendedDesc:
@@ -261,8 +261,8 @@ export const TRANSLATIONS: Record<LanguageCode, Record<string, string>> = {
     applyingAs: 'Applying as',
     cancelEdit: 'Cancel Edit',
     submittingApp: 'Submitting Application...',
-    resubmitVolApp: 'Resubmit Cleaner Application',
-    submitVolApp: 'Submit Cleaner Application',
+    resubmitVolApp: 'Resubmit Volunteer Application',
+    submitVolApp: 'Submit Volunteer Application',
     registerParticipantInstead: 'Register as Student / Staff instead',
     alreadyRegisteredSignIn: 'Already registered? Sign in',
     volunteerIsolationNote:
@@ -1050,14 +1050,14 @@ export const TRANSLATIONS: Record<LanguageCode, Record<string, string>> = {
     volunteerAccessApproved: 'স্বেচ্ছাসেবক অ্যাক্সেস অনুমোদিত',
     volunteerAlreadyApprovedDesc:
       'আপনার অ্যাকাউন্ট ইতিমধ্যেই বিএইউএসটি ক্যাম্পাস স্বেচ্ছাসেবক হিসেবে অনুমোদিত হয়েছে।',
-    assignedStationsPrefix: 'নির্ধারিত জোনসমূহ',
+    assignedStationsPrefix: 'নির্ধারিত স্টেশনসমূহ',
     openPortalDashboard: 'পোর্টাল ড্যাশবোর্ড খুলুন',
     appUnderReview: 'আবেদন পর্যালোচনাধীন',
     appUnderReviewDesc:
       'আপনার স্বেচ্ছাসেবক আবেদন অ্যাডমিন পর্যালোচনায় রয়েছে। পর্যালোচনা শেষ না হওয়া পর্যন্ত পুনরায় আবেদন বন্ধ রাখা হয়েছে।',
     applicantLabel: 'আবেদনকারী',
     availabilityShort: 'উপস্থিতি',
-    preferredStationShort: 'পছন্দের জোন',
+    preferredStationShort: 'পছন্দের স্টেশন',
     continueParticipantWhileWaiting: 'অপেক্ষাকালীন অংশগ্রহণকারী পোর্টালে যান',
     volunteerSuspendedTitle: 'স্বেচ্ছাসেবক অ্যাক্সেস স্থগিত',
     volunteerSuspendedDesc:
@@ -1072,8 +1072,8 @@ export const TRANSLATIONS: Record<LanguageCode, Record<string, string>> = {
     applyingAs: 'আবেদনকারী অ্যাকাউন্ট',
     cancelEdit: 'সম্পাদনা বাতিল',
     submittingApp: 'আবেদন জমা হচ্ছে...',
-    resubmitVolApp: 'পরিচ্ছন্নতাকর্মী আবেদন পুনরায় জমা দিন',
-    submitVolApp: 'পরিচ্ছন্নতাকর্মী আবেদন জমা দিন',
+    resubmitVolApp: 'স্বেচ্ছাসেবক আবেদন পুনরায় জমা দিন',
+    submitVolApp: 'স্বেচ্ছাসেবক আবেদন জমা দিন',
     registerParticipantInstead: 'এর পরিবর্তে শিক্ষার্থী / স্টাফ হিসেবে নিবন্ধন করুন',
     alreadyRegisteredSignIn: 'ইতিমধ্যে নিবন্ধিত? সাইন ইন করুন',
     volunteerIsolationNote:
