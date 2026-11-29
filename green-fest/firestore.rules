@@ -1187,7 +1187,7 @@ service cloud.firestore {
                           !('reviewed_at' in incoming()) &&
                           !('assigned_zone_id' in incoming()) &&
                           !('assignment_id' in incoming()) &&
-                          incoming().diff(existing()).affectedKeys().hasOnly(['applicant_email', 'full_name', 'applicant_type', 'institutional_id', 'phone', 'availability', 'preferred_zone_id', 'preferred_building_id', 'preferred_area_ids', 'preferred_work_types', 'experience', 'additional_details', 'status', 'rejection_reason', 'updated_at']))
+                          incoming().diff(existing()).affectedKeys().hasOnly(['applicant_email', 'full_name', 'applicant_type', 'institutional_id', 'phone', 'availability', 'preferred_zone_id', 'preferred_building_id', 'preferred_area_ids', 'preferred_work_types', 'experience', 'additional_details', 'status', 'rejection_reason', 'reviewed_by', 'reviewed_at', 'assigned_zone_id', 'assignment_id', 'updated_at']))
                        );
       allow delete: if false;
     }
