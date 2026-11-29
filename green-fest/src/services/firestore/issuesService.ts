@@ -219,7 +219,7 @@ export async function submitIssueReport(input: {
       reporter_uid: user.uid,
       reporter_name: reporterName,
       reporter_id: input.reporter_id ? sanitizeText(input.reporter_id, 40) : null,
-      reporter_type: input.reporter_type || null,
+      ...(input.reporter_type ? { reporter_type: input.reporter_type } : {}),
       reporter_contact: input.reporter_contact ? sanitizeText(input.reporter_contact, 120) : null,
       is_anonymous: false,
       priority: 'medium',
