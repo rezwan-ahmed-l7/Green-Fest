@@ -16,7 +16,7 @@ export const ADMIN_UNIFIED_TABS = [
   { id: 'notifications', label: 'Notifications' },
   { id: 'audit_logs', label: 'Audit Logs' },
   { id: 'settings', label: 'System Settings' },
-] as const;
+];
 
 export const CLEANER_TABS = [
   { id: 'overview', label: 'Overview' },
@@ -28,7 +28,7 @@ export const CLEANER_TABS = [
   { id: 'collection', label: 'Waste Collection' },
   { id: 'notices', label: 'Notices & Alerts' },
   { id: 'history', label: 'Work History' },
-] as const;
+];
 
 export const PARTICIPANT_TABS = [
   { id: 'overview', label: 'Overview' },
@@ -38,4 +38,4 @@ export const PARTICIPANT_TABS = [
   { id: 'waste_guide', label: 'Segregation & Rounds' },
   { id: 'announcements', label: 'Notices & Alerts' },
   { id: 'profile', label: 'Profile & Volunteer Application' },
-] as const;
+];
