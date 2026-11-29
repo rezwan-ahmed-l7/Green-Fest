@@ -504,8 +504,8 @@ export const AdminOperationsSections: React.FC<AdminOperationsSectionsProps> = (
                     volunteers.map((v) => [
                       v.id,
                       v.uid,
-                      v.display_name,
-                      userByUidMap.get(v.uid)?.full_name || '',
+                      cleanDisplayText(v.display_name),
+                      cleanDisplayText(userByUidMap.get(v.uid)?.full_name || ''),
                       v.volunteer_status,
                       v.university_id,
                       v.assigned_station_ids.join('; '),
