@@ -384,7 +384,10 @@ export function resolveVolunteerApprovalRoles(
         'Accounts holding Admin privileges cannot be automatically converted through Volunteer application approval.'
       );
     }
-    return ['cleaner'];
+    if (existingRoles.includes('cleaner')) return existingRoles;
+    const nextRoles = existingRoles.filter((role) => role === 'participant');
+    if (!nextRoles.includes('volunteer')) nextRoles.push('volunteer');
+    return nextRoles;
   }
   return existingRoles.filter(
     (role) => role !== 'cleaner' && role !== 'volunteer' && role !== 'waste_manager'
