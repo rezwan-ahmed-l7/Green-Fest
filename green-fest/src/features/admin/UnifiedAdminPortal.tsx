@@ -13,6 +13,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useThemeLanguage } from '../../context/ThemeLanguageContext';
 import { formatFriendlyFirestoreError } from '../../services/firebase/client';
 import { subscribeCleanerAssignments } from '../../services/firestore/assignmentsService';
+import { subscribeCleanerApplications } from '../../services/firestore/cleanerApplicationsService';
 import {
   subscribeAllAttendanceRecords,
   subscribeAttendanceWindows,
@@ -42,6 +43,7 @@ import {
   AuditLogEntry,
   CampusAttendanceRecord,
   CleanerAssignment,
+  CleanerApplication,
   CleaningSchedule,
   CleaningTask,
   CollectionPointTransfer,
@@ -113,6 +115,7 @@ export const UnifiedAdminPortal: React.FC<{
   const [roleDocs, setRoleDocs] = useState<UserRoleDoc[]>([]);
   const [volunteers, setVolunteers] = useState<VolunteerProfile[]>([]);
   const [assignments, setAssignments] = useState<CleanerAssignment[]>([]);
+  const [cleanerApplications, setCleanerApplications] = useState<CleanerApplication[]>([]);
   const [schedules, setSchedules] = useState<CleaningSchedule[]>([]);
   const [tasks, setTasks] = useState<CleaningTask[]>([]);
   const [windows, setWindows] = useState<AttendanceWindow[]>([]);
@@ -134,6 +137,7 @@ export const UnifiedAdminPortal: React.FC<{
       subscribeAllUserRoles(setRoleDocs),
       subscribeVolunteers(setVolunteers),
       subscribeCleanerAssignments(setAssignments),
+      subscribeCleanerApplications(setCleanerApplications),
       subscribeCleaningSchedules(setSchedules),
       subscribeAllCleaningTasks(setTasks),
       subscribeAttendanceWindows(setWindows),
@@ -442,6 +446,7 @@ export const UnifiedAdminPortal: React.FC<{
         <AdminCleanersAssignmentsSection
           activeTab={activeTab}
           volunteers={volunteers}
+          cleanerApplications={cleanerApplications}
           roleDocs={roleDocs}
           assignments={assignments}
           tasks={tasks}
