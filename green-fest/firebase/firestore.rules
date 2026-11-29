@@ -1349,7 +1349,18 @@ service cloud.firestore {
                           !( 'reviewed_by' in incoming() ) &&
                           !( 'reviewed_at' in incoming() ) &&
                           incoming().is_deleted == false &&
-                          incoming().is_demo_seed == false)
+                          incoming().is_demo_seed == false) ||
+                         (isActiveVerifiedUser() && isAdmin() &&
+                          incoming().uid == volunteerId &&
+                          incoming().volunteer_status == 'approved' &&
+                          incoming().is_deleted == false &&
+                          incoming().is_demo_seed == false &&
+                          incoming().assigned_station_ids.size() == 0 &&
+                          incoming().assigned_zones.size() > 0 &&
+                          incoming().reviewed_by == request.auth.uid &&
+                          incoming().reviewed_at == request.time &&
+                          existsAfter(/databases/$(database)/documents/userRoles/$(volunteerId)) &&
+                          getAfter(/databases/$(database)/documents/userRoles/$(volunteerId)).data.roles.hasAny(['cleaner']))
                        );
       allow update: if isSignedIn() && isNotSuspended() && isValidId(volunteerId) && isValidVolunteer(incoming()) &&
                        incoming().uid == existing().uid &&
