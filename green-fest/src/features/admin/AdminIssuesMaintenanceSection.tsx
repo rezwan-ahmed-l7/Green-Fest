@@ -283,7 +283,10 @@ export const AdminIssuesMaintenanceSection: React.FC<AdminIssuesMaintenanceSecti
                         <p className="text-[11px] text-slate-500 mt-1">
                           {zoneMap.get(iss.zone_id)?.name || iss.zone_id}
                           {iss.floor_id ? ` · ${floorMap.get(iss.floor_id)?.floor_code || iss.floor_id}` : ''}
-                          {iss.bin_code ? ` · Bin ${iss.bin_code}` : ''} · Reporter: {iss.reporter_name || 'Anonymous'}
+                          {iss.bin_code ? ` · Bin ${iss.bin_code}` : ''} · {tr('Reporter:', 'রিপোর্টকারী:')} {iss.reporter_name || 'Unknown'}
+                          {iss.reporter_type ? ` · ${iss.reporter_type}` : ''}
+                          {iss.reporter_id ? ` · ID: ${iss.reporter_id}` : ''}
+                          {iss.reporter_contact ? ` · ${iss.reporter_contact}` : ''}
                         </p>
                       </div>
                       <div className="flex flex-col items-end gap-1">
