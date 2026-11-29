@@ -9,7 +9,6 @@ import {
   setDoc,
   Unsubscribe,
   updateDoc,
-  writeBatch,
 } from 'firebase/firestore';
 import { generateSafeDocId, sanitizeMultilineText, sanitizeText } from '../../schemas/validation';
 import {
@@ -25,17 +24,6 @@ import {
   DustbinStatus,
   WasteCategoryCode,
 } from '../../types/models';
-import {
-  BAUST_INITIAL_AREAS,
-  BAUST_INITIAL_BUILDINGS,
-  BAUST_INITIAL_DUSTBINS,
-  BAUST_INITIAL_FLOORS,
-  BAUST_INITIAL_SCHEDULES,
-  BAUST_INITIAL_WASTE_CATEGORIES,
-  BAUST_INITIAL_ZONES,
-  BAUST_PROPOSED_ASSIGNMENT_SLOTS,
-  formatLocalDateYmd,
-} from '../../utils/campusOps';
 import { auth, db, handleFirestoreError, OperationType } from '../firebase/client';
 import { assertCurrentUserIsAdmin, recordAuditLog } from './baseService';
 
