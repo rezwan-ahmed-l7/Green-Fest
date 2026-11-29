@@ -1,17 +1,32 @@
-# GreenFest — Security Model & Spark-Tier Architecture Notes
+# GreenFest — Security Model
 
-## Firestore Rules Enforcement
-Security rules are defined in `/firestore.rules` (mirrored to `/firebase/firestore.rules`) and validated with `@firebase/eslint-plugin-security-rules`:
-- **Default-Deny Net**: `match /{document=**} { allow read, write: if false; }` denies all unconfigured paths.
-- **Email Verification Gate**: Critical writes (`contributions`, `rewardClaims`, `rewardLedger`, `teams`, `tickets`, `volunteers`, `attendance`, `auditLogs`) require `request.auth.token.email_verified == true`.
-- **PII Protection**: `users/{uid}` is readable only by the owner or verified Admins/Super Admins; public visitors read only non-PII `publicLeaderboard` and `publicStats`.
-- **Anti-Self-Verification**: Volunteers cannot verify their own contributions (`existing().participant_uid != request.auth.uid`) and must be assigned to the target station (`isVolunteerForStation(existing().station_id)`).
-- **Idempotent Immutable Ledger**: `rewardLedger` forbids updates (`allow update: if false`) and prevents duplicate credits using deterministic IDs (`contrib_<contributionId>`, `<claimId>`).
-- **Atomic Reward Claims**: `rewardClaims/{claimId}` `create` verifies via `get()`/`getAfter()`/`existsAfter()` that the user's `total_points` is decremented by exact `points_required` and `rewardLedger/{claimId}` is created in the same transaction.
-- **Strict Demo Deletion**: Hard deletes are restricted to `isSuperAdmin() && existing().is_demo_seed == true` so real campus data uses reversible soft-delete (`is_deleted: true`).
+## Authentication and authorization
 
-## Spark Free-Tier Limitations & Trust Boundaries
-Because Cloud Functions and Admin SDK are excluded under Spark-only constraints:
-1. **Trusted Server Computation**: Points calculations (`calculateContributionPoints`), leaderboard updates, and `publicStats` increments run inside client-initiated Firestore `runTransaction()` batches guarded by Security Rules (`getAfter`/`existsAfter` and field whitelists). Users with `volunteer` or `admin` roles are trusted staff for verifying weights; regular participants cannot modify points, verification status, or leaderboard balances directly.
-2. **Initial Super Admin Bootstrapping**: `www.gamingstsr1000@gmail.com` is bootstrapped in rules (`isBootstrappedSuperAdmin()`) once verified, and additional `super_admin`/`admin` accounts are provisioned via `userRoles/{uid}`.
-3. **Production Hardening Note**: If upgrading to Blaze in the future, move contribution verification, reward claim processing, and aggregate counter updates into callable Cloud Functions (`firebase-admin`) for full server-side authority.
+Firebase Authentication establishes identity. Firestore Security Rules enforce authorization. The frontend's route guards, hidden controls and role selector are usability features only; they are not security controls.
+
+- Require verified authentication for protected operational writes.
+- Restrict user profile reads to the owner and explicitly authorized administrators.
+- Never let an applicant create or edit their own role grant, approval status or final assignment.
+- Keep Participant, Cleaner, Admin and Super Admin privileges separate.
+- Legacy Volunteer and Waste Manager role identifiers exist for compatibility and must not be interpreted as Cleaner authorization.
+- Keep audit records append-only and protect privileged governance actions.
+
+## Public access
+
+Public routes may expose only approved non-PII campus configuration, public announcements, public statistics and public leaderboard data. Public issue reporting may create a validated report without authentication, but unauthenticated clients must not read private reports or update/delete existing records.
+
+## Demo and destructive operations
+
+Demo records must carry explicit internal provenance. Destructive cleanup must be restricted to eligible seeded records, require deliberate confirmation, and never delete real users, owner accounts, privileged role documents or real operational history. Prefer reversible soft-delete for real operational records.
+
+## Spark-tier trust boundary
+
+This project is designed without Cloud Functions or Firebase Admin SDK. Browser clients are therefore untrusted. Firestore rules must validate allowed fields, ownership, role, current document state and related writes. Client-side transactions are not a substitute for server-side trust; test every privileged workflow against the actual rules.
+
+## Release safeguards
+
+- Use the configured named Firestore database, never `(default)`.
+- Review rules and indexes before deployment.
+- Preserve existing Auth users and Firestore records.
+- Verify rules/index mirror parity.
+- Do not publish based solely on a successful frontend build; test each role and public workflow against the connected Firebase project.
