@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - chore/greenfest-repo-cleanup-and-release
+      - feat/complete-campus-operations-workflows
   pull_request:
     branches:
       - main
