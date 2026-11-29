@@ -45,6 +45,14 @@ export async function submitCleanerApplication(input: {
     throw new Error('Complete all required fields before submitting.');
   }
   if (input.preferred_work_types.length === 0) throw new Error('Select at least one preferred cleaning work type.');
+  const [roleSnap, volunteerProfileSnap] = await Promise.all([
+    getDoc(doc(db, 'userRoles', user.uid)),
+    getDoc(doc(db, 'volunteers', user.uid)),
+  ]);
+  const currentRoles = (roleSnap.data()?.roles || []) as UserRoleDoc['roles'];
+  if (currentRoles.some(role => role === 'volunteer' || role === 'cleaner' || role === 'admin' || role === 'super_admin') || volunteerProfileSnap.exists()) {
+    throw new Error('This account already belongs to the separate Volunteer/Cleaner workflow. Contact an Admin if a role migration is required.');
+  }
   const ref = doc(db, 'cleanerApplications', user.uid);
   const existing = await getDoc(ref);
   if (existing.exists() && (existing.data().status === 'pending' || existing.data().status === 'approved')) {
