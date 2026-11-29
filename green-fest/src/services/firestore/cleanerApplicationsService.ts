@@ -209,13 +209,20 @@ export async function reviewCleanerApplication(input: {
     });
   }
   await batch.commit();
-  await recordAuditLog({
-    action: input.decision === 'approved' ? 'CLEANER_APPLICATION_APPROVED' : 'CLEANER_APPLICATION_REJECTED',
-    entityType: 'cleanerApplication',
-    entityId: app.applicant_uid,
-    relatedDocumentId: input.applicationId,
-    description: input.decision === 'approved'
-      ? `Approved Cleaner application for ${app.full_name}.`
-      : `Rejected Cleaner application for ${app.full_name}.`,
-  });
+  // The application decision and its role/profile/assignment writes are already
+  // committed atomically. Audit logging is best-effort so a secondary log failure
+  // cannot make the UI report a failed approval and encourage a duplicate retry.
+  try {
+    await recordAuditLog({
+      action: input.decision === 'approved' ? 'CLEANER_APPLICATION_APPROVED' : 'CLEANER_APPLICATION_REJECTED',
+      entityType: 'cleanerApplication',
+      entityId: app.applicant_uid,
+      relatedDocumentId: input.applicationId,
+      description: input.decision === 'approved'
+        ? `Approved Cleaner application for ${app.full_name}.`
+        : `Rejected Cleaner application for ${app.full_name}.`,
+    });
+  } catch (auditError) {
+    console.warn('Cleaner application decision saved, but its audit log could not be written:', auditError);
+  }
 }
