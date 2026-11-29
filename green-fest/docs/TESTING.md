@@ -49,3 +49,5 @@ Do not use production owner accounts for destructive test scenarios. Do not rese
 - Public campus location hierarchy read rules for Zones, Buildings, Floors, Areas and Dustbins.
 - Announcement audience validation: exactly `General` and `Cleaner`.
 - Campus hierarchy unit tests use synthetic fixtures and do not encode or generate a replacement BAUST zone topology.
+- Cleaner approval requires an Admin-selected final Zone and validates optional Building/Floor/Area references against the live hierarchy.
+- Existing Volunteer role/profile records are never overwritten by Cleaner approval; conflicting applicants require a separate audited role migration.
