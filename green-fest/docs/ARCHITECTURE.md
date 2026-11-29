@@ -1,26 +1,54 @@
-# GreenFest — System Architecture (BAUST CSE Fest 2027)
+# GreenFest — Application Architecture
 
-## Overview
-GreenFest is a client-rendered React + TypeScript Single-Page Application (SPA) backed directly by **Firebase Authentication** and **Cloud Firestore** under Firebase Spark (Free-Tier) constraints—without Cloud Functions, Firebase Admin SDK, Cloud Run backend proxies, or Firebase Storage.
+## Product boundary
 
-## Technology Stack
-- **Frontend**: React 19, TypeScript, Vite 8, Tailwind CSS v4 (`@tailwindcss/vite`).
-- **Authentication**: Firebase Auth (`Email/Password` + `GoogleAuthProvider`), browser local persistence, and `email_verified` token enforcement.
-- **Database**: Cloud Firestore (`utilitarian-dominion-3bpf3` / `ai-studio-853ea243-c0d3-4b8a-a498-955241de40e4`) using real-time `onSnapshot` listeners, cursor pagination (`startAfter`), `runTransaction`, and chunked `writeBatch`.
-- **Mapping & Charts**: Leaflet + OpenStreetMap tiles (free, no API key), Recharts (`ResponsiveContainer`, `BarChart`, `PieChart`, `AreaChart`).
-- **Localization & Theme**: Built-in English (`en`) and Bangla (`bn`) UI dictionary + Light/Dark theme persistence.
+GreenFest is a bilingual BAUST campus cleanliness and waste-management application. The canonical frontend lives in this directory and is a client-rendered React 19 + TypeScript SPA built with Vite 8 and Tailwind CSS v4.
 
-## Role-Based Portal Architecture
-| Portal | Roles Allowed | Primary Responsibilities |
-| --- | --- | --- |
-| Public Landing | Unauthenticated + Any | View non-PII campus metrics, OpenStreetMap station map, live leaderboard, announcements, waste guide. |
-| Participant | `participant` | Log contributions, track points & ledger history, redeem rewards, manage teams, apply as volunteer, open tickets. |
-| Volunteer | `volunteer`, `admin`, `super_admin` | Scan/select stations, verify/reject/flag pending contributions atomically, check in/out of shifts, report incidents. |
-| Waste Manager | `waste_manager`, `admin`, `super_admin` | Monitor real-time station inventory by category, adjust station statuses, log partner recycling handovers, triage incidents. |
-| Admin | `admin`, `super_admin` | Approve/assign volunteers, manage stations & shifts, handle reward claims & catalog, publish announcements, soft-delete/restore records, export CSV. |
-| Super Admin | `super_admin` | Manage `userRoles` RBAC permissions, configure points-per-kg & rounding rules, add universities, seed/clear `is_demo_seed: true` dataset, inspect audit logs. |
+The application connects directly to Firebase Authentication and the existing named Cloud Firestore database. It does not require Cloud Functions, Firebase Admin SDK, Cloud Run, or Firebase Storage.
 
-## Real vs. Demo Data Separation
-- All demonstration records carry `is_demo_seed: true`, `dataset_id: "greenfest_demo_2027_v1"`, and `seed_version: 1`.
-- Aggregate metrics in `publicStats/global` store real totals (`total_*`) separately from demo totals (`demo_*`).
-- `clearDemoDatasetOnly()` queries `where('is_demo_seed', '==', true)` across collections and leaves all real campus records untouched.
+## Runtime stack
+
+- React 19, TypeScript 7, Vite 8
+- Firebase Authentication: Google and Email/Password
+- Cloud Firestore named database: `ai-studio-853ea243-c0d3-4b8a-a498-955241de40e4`
+- Leaflet / OpenStreetMap for campus mapping
+- Recharts for operational analytics
+- English/Bangla localization and light/dark themes
+
+## Application layers
+
+- `src/pages/`: public routes, authentication and application entry screens
+- `src/components/`: shared layouts, dialogs, maps, registration and data-state components
+- `src/features/admin/`: Admin and Super Admin operations
+- `src/features/cleaner/`: Cleaner operational portal
+- `src/features/participant/`: Participant portal
+- `src/context/`: authentication, role resolution, theme and language state
+- `src/services/auth/`: Firebase Authentication and profile onboarding
+- `src/services/firestore/`: domain-specific Firestore reads and writes
+- `src/utils/` and `src/schemas/`: workflow rules, campus hierarchy, formatting and input validation
+
+## Roles and access
+
+The primary portals are Participant, Cleaner, Admin and Super Admin. The application also retains legacy Volunteer and Waste Manager role identifiers for compatibility with older records and station-based workflows; these legacy identifiers must not be treated as automatic Cleaner permissions.
+
+- Participant: own profile, own contributions, points/rewards and participant features.
+- Cleaner: assigned campus zones/areas, attendance, tasks, issue handling and waste collection workflows.
+- Admin: operational review, assignment, campus configuration and day-to-day management.
+- Super Admin: protected role governance and elevated system controls.
+
+A user can hold multiple explicitly granted roles, but role selection in the UI is not an authorization boundary. Firestore rules must enforce every protected read and write independently.
+
+## Important data flows
+
+1. Authentication resolves the Firebase user, profile and role document before the portal is rendered.
+2. A new participant is granted Participant only through the explicit participant-registration flow.
+3. Cleaner onboarding is stored as an application and remains pending until an authorized Admin approves it and assigns operational scope.
+4. Public campus pages read only non-private information.
+5. Public issue reporting creates a validated report without requiring an account; it must not expose private collections.
+6. Operational writes are performed through Firestore services and checked by Firestore Security Rules.
+
+## Data and trust boundaries
+
+The browser is an untrusted client. UI checks improve usability but do not replace Security Rules. Any calculation, approval, role grant, assignment or destructive operation must be protected by rules and validated against the existing document state. This Spark-tier architecture avoids server-only Firebase products, so the rule set is especially important.
+
+All live data is preserved during code maintenance. Demo data must be explicitly marked internally and must never be confused with real account or operational records.
