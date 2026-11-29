@@ -926,6 +926,33 @@ service cloud.firestore {
              isOptNullableString(data, 'area_id', 128) &&
              isOptNullableString(data, 'bin_id', 128) &&
              isOptNullableString(data, 'bin_code', 40) &&
+             exists(/databases/$(database)/documents/zones/$(data.zone_id)) &&
+             (!('building_id' in data) || data.building_id == null ||
+              (exists(/databases/$(database)/documents/buildings/$(data.building_id)) &&
+               get(/databases/$(database)/documents/buildings/$(data.building_id)).data.zone_id == data.zone_id)) &&
+             (!('floor_id' in data) || data.floor_id == null ||
+              (exists(/databases/$(database)/documents/floors/$(data.floor_id)) &&
+               get(/databases/$(database)/documents/floors/$(data.floor_id)).data.zone_id == data.zone_id &&
+               (data.get('building_id', null) == null ||
+                get(/databases/$(database)/documents/floors/$(data.floor_id)).data.building_id == data.building_id))) &&
+             (!('area_id' in data) || data.area_id == null ||
+              (exists(/databases/$(database)/documents/areas/$(data.area_id)) &&
+               get(/databases/$(database)/documents/areas/$(data.area_id)).data.zone_id == data.zone_id &&
+               (data.get('building_id', null) == null ||
+                !('building_id' in get(/databases/$(database)/documents/areas/$(data.area_id)).data) ||
+                get(/databases/$(database)/documents/areas/$(data.area_id)).data.building_id == data.building_id) &&
+               (data.get('floor_id', null) == null ||
+                !('floor_id' in get(/databases/$(database)/documents/areas/$(data.area_id)).data) ||
+                get(/databases/$(database)/documents/areas/$(data.area_id)).data.floor_id == data.floor_id))) &&
+             (!('bin_id' in data) || data.bin_id == null ||
+              (exists(/databases/$(database)/documents/dustbins/$(data.bin_id)) &&
+               get(/databases/$(database)/documents/dustbins/$(data.bin_id)).data.zone_id == data.zone_id &&
+               (data.get('building_id', null) == null ||
+                get(/databases/$(database)/documents/dustbins/$(data.bin_id)).data.building_id == data.building_id) &&
+               (data.get('floor_id', null) == null ||
+                get(/databases/$(database)/documents/dustbins/$(data.bin_id)).data.floor_id == data.floor_id) &&
+               (data.get('area_id', null) == null ||
+                get(/databases/$(database)/documents/dustbins/$(data.bin_id)).data.area_id == data.area_id))) &&
              data.issue_type in ['overflowing_bin', 'litter', 'damaged_bin', 'missing_bin', 'cleanliness_issue', 'spill', 'garden_lawn_issue', 'other'] &&
              data.description is string && data.description.size() >= 5 && data.description.size() <= 600 &&
              isOptNullableString(data, 'reporter_uid', 128) &&
